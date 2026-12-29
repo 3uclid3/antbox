@@ -33,9 +33,9 @@ ctest --test-dir build --output-on-failure
 
 Bootstrap creates the [spatial index](include/antbox/sim/spatial_index.hpp)
 as an ECS environment. Attaching a position inserts the entity handle.
-Detaching the position or destroying the entity removes it. In-place position
-changes require an explicit `update`. The movement system does not yet call
-it, so moving ants can leave their indexed cells.
+Detaching the position or destroying the entity removes it. The movement system
+updates membership when an entity crosses a cell boundary. Other systems
+that change positions in place must also call `update` on cell crossings.
 
 Use `coordinate_at` to convert world positions
 to cells. `visit_candidates` takes a half-open cell region and visits every

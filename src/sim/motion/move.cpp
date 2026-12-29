@@ -6,13 +6,15 @@
 #include <antbox/sim/motion/position.hpp>
 #include <antbox/sim/motion/steering.hpp>
 #include <antbox/sim/motion/velocity.hpp>
+#include <antbox/sim/spatial_index.hpp>
 #include <antbox/sim/time/clock.hpp>
 
 namespace antbox::sim {
 
-auto move::operator()(ant::env_of<const clock> env, ant::query_of<position, velocity, const steering> query) const -> void
+auto move::operator()(ant::env_of<const clock, spatial_index> env, ant::query_of<position, velocity, const steering> query) const -> void
 {
     const float delta = env.get<clock>().delta;
+    auto& index = env.get<spatial_index>();
     for (auto row : query)
     {
         auto& pos = row.get<position>();
@@ -30,8 +32,11 @@ auto move::operator()(ant::env_of<const clock> env, ant::query_of<position, velo
             vel.y *= speed / steered_speed;
         }
 
+        const auto previous_cell = spatial_index::coordinate_at(pos.vec);
         pos.vec.x += vel.x * delta;
         pos.vec.y += vel.y * delta;
+        if (spatial_index::coordinate_at(pos.vec) != previous_cell)
+            index.update(row.entity(), pos.vec);
     }
 }
 
