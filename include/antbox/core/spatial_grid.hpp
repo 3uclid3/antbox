@@ -41,6 +41,11 @@ public:
     using region_type = grid_region;
 
 public:
+    struct coordinate_hash
+    {
+        [[nodiscard]] auto operator()(coordinate_type coordinate) const noexcept -> std::size_t;
+    };
+
     static constexpr std::size_t cell_size = CellSize;
     static constexpr std::size_t chunk_extent = ChunkExtent;
     static constexpr std::size_t chunk_size = CellSize * ChunkExtent;
@@ -89,11 +94,6 @@ private:
 
         coordinate_type coordinate;
         std::array<Cell, chunk_cell_count> cells{};
-    };
-
-    struct coordinate_hash
-    {
-        [[nodiscard]] auto operator()(coordinate_type coordinate) const noexcept -> std::size_t;
     };
 
 private:

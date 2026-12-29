@@ -29,6 +29,14 @@ Run the tests with:
 ctest --test-dir build --output-on-failure
 ```
 
+## Spatial queries
+
+The standalone [spatial index](include/antbox/sim/spatial_index.hpp) stores
+entity handles. Call `insert` and `update` with a handle and world position,
+and `remove` with the handle. Use `coordinate_at` to convert world positions
+to cells. `visit_candidates` takes a half-open cell region and visits every
+handle in those cells. Read positions from the ECS for exact distance checks.
+
 ## Developing with ant
 
 The default presets fetch the pinned version of `ant`. When the `ant` and `antbox` repositories are sibling directories, use a local preset to build against the local checkout instead:

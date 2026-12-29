@@ -9,6 +9,7 @@ add_executable(antbox_unit
   src/render/update_camera_tests.cpp
   src/sim/ant/steer_home_tests.cpp
   src/sim/motion/move_tests.cpp
+  src/sim/spatial_index_tests.cpp
 
   src/system_fixture.hpp
   src/main.cpp

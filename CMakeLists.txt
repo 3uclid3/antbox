@@ -86,6 +86,7 @@ target_sources(antbox
       include/antbox/sim/motion/position.hpp
       include/antbox/sim/motion/steering.hpp
       include/antbox/sim/motion/velocity.hpp
+      include/antbox/sim/spatial_index.hpp
       include/antbox/sim/time/advance_clock.hpp
       include/antbox/sim/time/clock.hpp
   PRIVATE
@@ -108,6 +109,7 @@ target_sources(antbox
     src/sim/ant/steer_home.cpp
     src/sim/ant/wander.cpp
     src/sim/motion/move.cpp
+    src/sim/spatial_index.cpp
     src/sim/time/advance_clock.cpp
     src/run.cpp
     src/bootstrap_simulation.hpp
