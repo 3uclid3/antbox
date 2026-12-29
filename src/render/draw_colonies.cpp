@@ -10,7 +10,7 @@
 
 namespace antbox {
 
-auto draw_colonies::operator()(ant::env_of<graphics_context>, ant::query_of<const sim::territory, const color, const sim::position> query) const -> void
+auto draw_colonies::operator()(ant::env_of<graphics_context>, ant::query<query_signature> query) const -> void
 {
     for (auto row : query)
     {
@@ -20,7 +20,7 @@ auto draw_colonies::operator()(ant::env_of<graphics_context>, ant::query_of<cons
         const Vector2 center = vec2_cast<Vector2>(pos.vec);
         DrawCircleLinesV(center, home.radius, Fade(tint, 0.22F));
         DrawCircleV(center, 9.0F, tint);
-        DrawCircleLinesV(center, 13.0F, Fade(tint, 0.55F));
+        DrawCircleLinesV(center, marker_radius, Fade(tint, 0.55F));
     }
 }
 

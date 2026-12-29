@@ -24,7 +24,7 @@ auto draw_ants::operator()(ant::env_of<graphics_context>, ant::query<query_signa
         const color tint = home.get<color>();
         const float heading = std::atan2(vel.y, vel.x);
         const Vector2 center = vec2_cast<Vector2>(pos.vec);
-        const Vector2 nose{center.x + std::cos(heading) * 6.0f, center.y + std::sin(heading) * 6.0f};
+        const Vector2 nose{center.x + std::cos(heading) * marker_radius, center.y + std::sin(heading) * marker_radius};
         DrawLineEx(center, nose, 2.0f, tint);
         DrawCircleV(center, 2.3f, tint);
     }

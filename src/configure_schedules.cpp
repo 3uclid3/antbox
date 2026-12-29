@@ -4,6 +4,8 @@
 #include <antbox/app/poll_input.hpp>
 #include <antbox/app/poll_window.hpp>
 #include <antbox/bench/draw_playback.hpp>
+#include <antbox/bench/ripple.hpp>
+#include <antbox/bench/selection.hpp>
 #include <antbox/render/begin_render.hpp>
 #include <antbox/render/begin_render_rlimgui.hpp>
 #include <antbox/render/begin_render_world.hpp>
@@ -29,9 +31,11 @@ auto configure_application_schedule(ant::scheduler& scheduler) -> void
     auto window_system = update.add<poll_window>();
     auto input_system = update.add<poll_input>();
 
-    update.add<update_camera>()
-        .after(window_system)
-        .after(input_system);
+    update.add<bench::update_ripples>().after(input_system);
+    auto picking = update.add<bench::select_entity>()
+                       .after(window_system)
+                       .after(input_system);
+    update.add<update_camera>().after(picking);
 
     scheduler.compile<application_schedule>();
 }
@@ -64,12 +68,14 @@ auto configure_rendering_schedule(ant::scheduler& scheduler) -> void
 
     // render_world stage
     auto render_world = scheduler.stage<rendering_schedule::render_world>();
-    render_world.add<draw_colonies>();
-    render_world.add<draw_ants>();
+    auto colonies = render_world.add<draw_colonies>();
+    auto ants = render_world.add<draw_ants>();
+    render_world.add<bench::draw_selection>().after(colonies).after(ants);
 
     // post_render_world stage
     auto post_render_world = scheduler.stage<rendering_schedule::post_render_world>();
-    post_render_world.add<end_render_world>();
+    auto end_world = post_render_world.add<end_render_world>();
+    post_render_world.add<bench::draw_ripples>().after(end_world);
 
     // pre_render_imgui stage
     auto pre_render_imgui = scheduler.stage<rendering_schedule::pre_render_imgui>();

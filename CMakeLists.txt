@@ -62,6 +62,8 @@ target_sources(antbox
       include/antbox/bench/draw_playback.hpp
       include/antbox/bench/format_tick_count.hpp
       include/antbox/bench/playback.hpp
+      include/antbox/bench/ripple.hpp
+      include/antbox/bench/selection.hpp
       include/antbox/core/chrono.hpp
       include/antbox/core/spatial_grid.hpp
       include/antbox/core/vec2.hpp
@@ -96,6 +98,8 @@ target_sources(antbox
     src/bench/draw_playback.cpp
     src/bench/format_tick_count.cpp
     src/bench/playback.cpp
+    src/bench/ripple.cpp
+    src/bench/selection.cpp
     src/render/begin_render.cpp
     src/render/begin_rlimgui.cpp
     src/render/begin_render_world.cpp

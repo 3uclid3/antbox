@@ -29,6 +29,13 @@ Run the tests with:
 ctest --test-dir build --output-on-failure
 ```
 
+## Selection
+
+Left-click an ant or the center of a colony to select it, even while paused.
+An amber ripple marks each world click, including misses. A white ring
+follows the selected entity. Click empty space or press
+Escape to clear the selection. Close the window to quit.
+
 ## Spatial queries
 
 Bootstrap creates the [spatial index](include/antbox/sim/spatial_index.hpp)

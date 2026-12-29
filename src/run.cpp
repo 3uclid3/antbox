@@ -64,6 +64,7 @@ public:
     {
         SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_VSYNC_HINT | FLAG_WINDOW_RESIZABLE | FLAG_WINDOW_HIGHDPI | FLAG_WINDOW_MAXIMIZED);
         InitWindow(1280, 800, "antbox - ant-colony simulation sandbox");
+        SetExitKey(KEY_NULL); // Escape clears selection.
         SetTargetFPS(144);
 
         setup_imgui();
@@ -92,7 +93,9 @@ public:
             const auto elapsed = now - _last_frame;
             _last_frame = now;
 
-            _database.execute([elapsed](ant::env_of<application_clock> env) { env.get<application_clock>().delta = std::chrono::duration<float>(elapsed).count(); });
+            _database.execute([now, elapsed](ant::env_of<application_clock> env) {
+                env.get<application_clock>() = {.now = now, .delta = std::chrono::duration<float>(elapsed).count()};
+            });
 
             _scheduler.execute<application_schedule>();
 

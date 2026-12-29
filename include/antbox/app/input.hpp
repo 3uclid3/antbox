@@ -15,19 +15,23 @@ struct input
 
     struct
     {
-        vec2 position{};  // Always populated
-        vec2 delta{};     // Zero when captured
-        float wheel{};    // Zero when captured
+        vec2 position{}; // Always populated
+        vec2 delta{};    // Zero when captured
+        float wheel{};   // Zero when captured
+        trigger left{};
         trigger middle{}; // Cleared when captured
     } mouse;
 
     struct
     {
+        trigger escape{};
         trigger arrow_left{};
         trigger arrow_right{};
         trigger arrow_up{};
         trigger arrow_down{};
     } keyboard;
+
+    auto apply_capture(bool mouse_captured, bool keyboard_captured) -> void;
 };
 
 } // namespace antbox

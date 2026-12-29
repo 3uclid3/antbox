@@ -4,6 +4,8 @@
 #include <antbox/app/application_clock.hpp>
 #include <antbox/app/input.hpp>
 #include <antbox/bench/playback.hpp>
+#include <antbox/bench/ripple.hpp>
+#include <antbox/bench/selection.hpp>
 #include <antbox/render/camera.hpp>
 #include <antbox/render/color.hpp>
 #include <antbox/render/graphics_context.hpp>
@@ -23,6 +25,8 @@ auto create_schema() -> ant::schema
 
     builder.define<application_clock>();
     builder.define<bench::playback>();
+    builder.define<bench::ripple>();
+    builder.define<bench::selection>();
     builder.define<camera>();
     builder.define<color>();
     builder.define<graphics_context>();

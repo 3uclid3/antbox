@@ -8,6 +8,7 @@
 #include <antbox/app/application_clock.hpp>
 #include <antbox/app/input.hpp>
 #include <antbox/bench/playback.hpp>
+#include <antbox/bench/selection.hpp>
 #include <antbox/render/camera.hpp>
 #include <antbox/render/color.hpp>
 #include <antbox/render/graphics_context.hpp>
@@ -37,6 +38,7 @@ using bootstrap_changeset_signature = ant::changeset_signature<
         graphics_context,
         input,
         bench::playback,
+        bench::selection,
         sim::spatial_index>>;
 
 constexpr std::array centers{
@@ -73,6 +75,7 @@ auto bootstrap_simulation(ant::database& database, float delta) -> void
         cs.set_env<graphics_context>(graphics_context{.clear_color = {24, 27, 33, 255}});
         cs.set_env<input>();
         cs.set_env<bench::playback>();
+        cs.set_env<bench::selection>();
         cs.set_env<sim::spatial_index>();
 
         std::array<ant::entity, centers.size()> colonies;
