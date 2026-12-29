@@ -4,6 +4,7 @@
 
 #include <ant/changeset.hpp>
 #include <ant/database.hpp>
+#include <ant/env.hpp>
 #include <antbox/app/application_clock.hpp>
 #include <antbox/app/input.hpp>
 #include <antbox/bench/playback.hpp>
@@ -15,6 +16,7 @@
 #include <antbox/sim/motion/position.hpp>
 #include <antbox/sim/motion/steering.hpp>
 #include <antbox/sim/motion/velocity.hpp>
+#include <antbox/sim/spatial_index.hpp>
 #include <antbox/sim/time/clock.hpp>
 
 namespace antbox {
@@ -34,7 +36,8 @@ using bootstrap_changeset_signature = ant::changeset_signature<
         sim::clock,
         graphics_context,
         input,
-        bench::playback>>;
+        bench::playback,
+        sim::spatial_index>>;
 
 constexpr std::array centers{
     sim::position{-230.0f, -100.0f},
@@ -48,8 +51,20 @@ constexpr std::array colors{
     color::blue,
 };
 
+auto register_spatial_callbacks(ant::database& database) -> void
+{
+    database.on_attach<sim::position>([](ant::entity entity, sim::position& position, ant::env_of<sim::spatial_index> env) {
+        env.get<sim::spatial_index>().insert(entity, position.vec);
+    });
+    database.on_detach<sim::position>([](ant::entity entity, const sim::position&, ant::env_of<sim::spatial_index> env) {
+        env.get<sim::spatial_index>().remove(entity);
+    });
+}
+
 auto bootstrap_simulation(ant::database& database, float delta) -> void
 {
+    register_spatial_callbacks(database);
+
     ant::change_accumulator accumulator{database.schema()};
     database.execute([delta](ant::changeset<bootstrap_changeset_signature> cs) {
         cs.set_env<camera>();
@@ -58,6 +73,7 @@ auto bootstrap_simulation(ant::database& database, float delta) -> void
         cs.set_env<graphics_context>(graphics_context{.clear_color = {24, 27, 33, 255}});
         cs.set_env<input>();
         cs.set_env<bench::playback>();
+        cs.set_env<sim::spatial_index>();
 
         std::array<ant::entity, centers.size()> colonies;
         std::mt19937 random{0xA17B0U};

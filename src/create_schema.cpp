@@ -12,6 +12,7 @@
 #include <antbox/sim/motion/position.hpp>
 #include <antbox/sim/motion/steering.hpp>
 #include <antbox/sim/motion/velocity.hpp>
+#include <antbox/sim/spatial_index.hpp>
 #include <antbox/sim/time/clock.hpp>
 
 namespace antbox {
@@ -21,16 +22,17 @@ auto create_schema() -> ant::schema
     ant::schema::builder builder;
 
     builder.define<application_clock>();
+    builder.define<bench::playback>();
     builder.define<camera>();
-    builder.define<sim::clock>();
-    builder.define<sim::territory>();
-    builder.define<sim::affiliation>();
     builder.define<color>();
     builder.define<graphics_context>();
     builder.define<input>();
-    builder.define<bench::playback>();
+    builder.define<sim::affiliation>();
+    builder.define<sim::clock>();
     builder.define<sim::position>();
+    builder.define<sim::spatial_index>();
     builder.define<sim::steering>();
+    builder.define<sim::territory>();
     builder.define<sim::velocity>();
 
     return builder.build();

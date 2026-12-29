@@ -31,9 +31,13 @@ ctest --test-dir build --output-on-failure
 
 ## Spatial queries
 
-The standalone [spatial index](include/antbox/sim/spatial_index.hpp) stores
-entity handles. Call `insert` and `update` with a handle and world position,
-and `remove` with the handle. Use `coordinate_at` to convert world positions
+Bootstrap creates the [spatial index](include/antbox/sim/spatial_index.hpp)
+as an ECS environment. Attaching a position inserts the entity handle.
+Detaching the position or destroying the entity removes it. In-place position
+changes require an explicit `update`. The movement system does not yet call
+it, so moving ants can leave their indexed cells.
+
+Use `coordinate_at` to convert world positions
 to cells. `visit_candidates` takes a half-open cell region and visits every
 handle in those cells. Read positions from the ECS for exact distance checks.
 
