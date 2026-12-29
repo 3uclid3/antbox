@@ -2,11 +2,11 @@
 
 #include <ant/env_fwd.hpp>
 #include <ant/query_fwd.hpp>
+#include <antbox/sim/ant/affiliation.hpp>
 
 namespace antbox::sim {
 
-struct colony;
-struct colony_member;
+struct territory;
 struct position;
 struct velocity;
 
@@ -19,10 +19,9 @@ struct graphics_context;
 
 struct draw_ants
 {
-    using ants_query_signature = ant::query_signature<const sim::position, const sim::velocity, const sim::colony_member>;
-    using colonies_query_signature = ant::query_signature<const sim::colony, const color>;
+    using query_signature = ant::query_signature<const sim::position, const sim::velocity, ant::join<sim::affiliation, sim::colony, const sim::territory, const color>>;
 
-    auto operator()(ant::env_of<graphics_context> ctx, ant::query<ants_query_signature> ants, ant::query<colonies_query_signature> colonies) const -> void;
+    auto operator()(ant::env_of<graphics_context> ctx, ant::query<query_signature> ants) const -> void;
 };
 
 } // namespace antbox

@@ -2,9 +2,9 @@
 
 namespace antbox::sim {
 
-struct colony
+struct territory
 {
-    float range{};
+    float radius{};
 };
 
 } // namespace antbox::sim

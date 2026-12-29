@@ -78,10 +78,10 @@ target_sources(antbox
       include/antbox/render/graphics_context.hpp
       include/antbox/render/update_camera.hpp
       include/antbox/run.hpp
-      include/antbox/sim/ant/colony_member.hpp
+      include/antbox/sim/ant/affiliation.hpp
       include/antbox/sim/ant/steer_home.hpp
       include/antbox/sim/ant/wander.hpp
-      include/antbox/sim/colony/colony.hpp
+      include/antbox/sim/colony/territory.hpp
       include/antbox/sim/motion/move.hpp
       include/antbox/sim/motion/position.hpp
       include/antbox/sim/motion/steering.hpp

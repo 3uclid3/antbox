@@ -10,8 +10,8 @@
 #include <antbox/render/camera.hpp>
 #include <antbox/render/color.hpp>
 #include <antbox/render/graphics_context.hpp>
-#include <antbox/sim/ant/colony_member.hpp>
-#include <antbox/sim/colony/colony.hpp>
+#include <antbox/sim/ant/affiliation.hpp>
+#include <antbox/sim/colony/territory.hpp>
 #include <antbox/sim/motion/position.hpp>
 #include <antbox/sim/motion/steering.hpp>
 #include <antbox/sim/motion/velocity.hpp>
@@ -21,12 +21,12 @@ namespace antbox {
 
 using bootstrap_changeset_signature = ant::changeset_signature<
     ant::create,
+    ant::link<sim::affiliation>,
     ant::attach<
         sim::position,
         sim::velocity,
         sim::steering,
-        sim::colony_member,
-        sim::colony,
+        sim::territory,
         color>,
     ant::set_env<
         application_clock,
@@ -68,7 +68,7 @@ auto bootstrap_simulation(ant::database& database, float delta) -> void
         {
             colonies[index] = cs.create();
             cs.attach<sim::position>(colonies[index], centers[index]);
-            cs.attach<sim::colony>(colonies[index], 180.0f);
+            cs.attach<sim::territory>(colonies[index], 180.0f);
             cs.attach<color>(colonies[index], colors[index]);
         }
 
@@ -84,7 +84,7 @@ auto bootstrap_simulation(ant::database& database, float delta) -> void
                 cs.attach<sim::position>(entity, center.vec.x + std::cos(angle) * radius, center.vec.y + std::sin(angle) * radius);
                 cs.attach<sim::velocity>(entity, std::cos(angle) * 52.0f, std::sin(angle) * 52.0f);
                 cs.attach<sim::steering>(entity);
-                cs.attach<sim::colony_member>(entity, home);
+                cs.link<sim::affiliation, sim::colony, sim::colonist>(home, entity);
             }
         }
     },

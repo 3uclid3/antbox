@@ -7,8 +7,8 @@
 #include <antbox/render/camera.hpp>
 #include <antbox/render/color.hpp>
 #include <antbox/render/graphics_context.hpp>
-#include <antbox/sim/ant/colony_member.hpp>
-#include <antbox/sim/colony/colony.hpp>
+#include <antbox/sim/ant/affiliation.hpp>
+#include <antbox/sim/colony/territory.hpp>
 #include <antbox/sim/motion/position.hpp>
 #include <antbox/sim/motion/steering.hpp>
 #include <antbox/sim/motion/velocity.hpp>
@@ -23,8 +23,8 @@ auto create_schema() -> ant::schema
     builder.define<application_clock>();
     builder.define<camera>();
     builder.define<sim::clock>();
-    builder.define<sim::colony>();
-    builder.define<sim::colony_member>();
+    builder.define<sim::territory>();
+    builder.define<sim::affiliation>();
     builder.define<color>();
     builder.define<graphics_context>();
     builder.define<input>();
