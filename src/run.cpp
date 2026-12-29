@@ -92,12 +92,11 @@ public:
             const auto elapsed = now - _last_frame;
             _last_frame = now;
 
-            ant::env_of env = _database.env_of<application_clock>();
-            env.get<application_clock>().delta = std::chrono::duration<float>(elapsed).count();
+            _database.execute([elapsed](ant::env_of<application_clock> env) { env.get<application_clock>().delta = std::chrono::duration<float>(elapsed).count(); });
 
             _scheduler.execute<application_schedule>();
 
-            bench::playback& controls = _database.env_of<bench::playback>().get<bench::playback>();
+            bench::playback& controls = _database.execute([](ant::env_of<bench::playback> env) -> bench::playback& { return env.get<bench::playback>(); });
             std::size_t tick_count = 0;
             if (controls.consume_step())
             {

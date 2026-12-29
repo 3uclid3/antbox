@@ -1,23 +1,20 @@
 #include <antbox/render/update_camera.hpp>
 #include <doctest/doctest.h>
 
-#include <ant.testing/schema.hpp>
-#include <ant.testing/system.hpp>
+#include <ant/schema.hpp>
 #include <antbox/app/application_clock.hpp>
 #include <antbox/app/input.hpp>
 #include <antbox/render/camera.hpp>
 #include <antbox/render/graphics_context.hpp>
 
+#include "../system_fixture.hpp"
+
 namespace antbox { namespace {
 
-struct fixture : ant::testing::system_fixture
+struct fixture : system_fixture
 {
     fixture()
-        : system_fixture(ant::testing::make_schema<
-                         camera,
-                         application_clock,
-                         graphics_context,
-                         input>())
+        : system_fixture(ant::schema::builder{}.define<camera>().define<application_clock>().define<graphics_context>().define<input>().build())
     {
         set_env(camera{}, application_clock{.delta = 1.0f / 60.0f}, input{}, graphics_context{.viewport_size = {1280.0f, 800.0f}});
     }
@@ -33,7 +30,7 @@ TEST_CASE_FIXTURE(fixture, "update_camera: tracks a middle-mouse drag in screen 
     in.mouse.middle.down = true;
     in.mouse.delta = {10.0f, -6.0f};
 
-    execute<update_camera>();
+    db.execute(update_camera{});
 
     CHECK_EQ(cam.target.x, doctest::Approx(-5.0f));
     CHECK_EQ(cam.target.y, doctest::Approx(3.0f));
@@ -46,7 +43,7 @@ TEST_CASE_FIXTURE(fixture, "update_camera: eases keyboard movement and wheel zoo
     in.mouse.wheel = 1.0f;
     in.mouse.position = {640.0f, 400.0f};
 
-    execute<update_camera>();
+    db.execute(update_camera{});
 
     camera& cam = get_env<camera>();
 
@@ -67,7 +64,7 @@ TEST_CASE_FIXTURE(fixture, "update_camera: keeps the world beneath the cursor fi
     in.mouse.position = {750.0f, 400.0f};
     in.mouse.wheel = 1.0f;
 
-    execute<update_camera>();
+    db.execute(update_camera{});
 
     camera& cam = get_env<camera>();
 

@@ -18,7 +18,7 @@ include(FetchContent)
 FetchContent_Declare(
   ant
   GIT_REPOSITORY https://github.com/3uclid3/ant.git
-  GIT_TAG 79f964a16a79917c65a1168dd18c035e53980051
+  GIT_TAG 1d9978c07175ca398d8f1bd93720e8ad4657c927
 )
 
 set(ANT_BUILD_SCHEDULER ON)

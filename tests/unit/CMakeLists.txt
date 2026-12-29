@@ -9,6 +9,7 @@ add_executable(antbox_unit
   src/sim/ant/steer_home_tests.cpp
   src/sim/motion/move_tests.cpp
 
+  src/system_fixture.hpp
   src/main.cpp
 )
 target_compile_definitions(antbox_unit PRIVATE DOCTEST_CONFIG_USE_STD_HEADERS)
