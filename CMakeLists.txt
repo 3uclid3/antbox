@@ -18,10 +18,11 @@ include(FetchContent)
 FetchContent_Declare(
   ant
   GIT_REPOSITORY https://github.com/3uclid3/ant.git
-  GIT_TAG 1d9978c07175ca398d8f1bd93720e8ad4657c927
+  GIT_TAG d97d541878b9a1ffffcb60ba7e131c1f290acf33
 )
 
 set(ANT_BUILD_SCHEDULER ON)
+set(ANT_BUILD_REFLECTION ON)
 set(ANT_BUILD_TESTING ${ANTBOX_BUILD_TESTS})
 FetchContent_MakeAvailable(ant)
 
@@ -42,6 +43,7 @@ target_link_libraries(antbox
   PUBLIC
     ant::ant
   PRIVATE
+    ant::reflection
     ant::scheduler
     antbox_warnings
     rlimgui::rlimgui
@@ -97,6 +99,8 @@ target_sources(antbox
     src/app/tick_accumulator.cpp
     src/bench/draw_playback.cpp
     src/bench/format_tick_count.cpp
+    src/bench/inspector.cpp
+    src/bench/inspector.hpp
     src/bench/playback.cpp
     src/bench/ripple.cpp
     src/bench/selection.cpp

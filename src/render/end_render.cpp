@@ -3,6 +3,7 @@
 #include <raylib.h>
 
 #include <ant/env.hpp>
+#include <antbox/render/graphics_context.hpp>
 
 namespace antbox {
 

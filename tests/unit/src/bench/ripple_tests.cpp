@@ -4,6 +4,7 @@
 #include <chrono>
 #include <vector>
 
+#include <ant/batch.hpp>
 #include <ant/query.hpp>
 #include <antbox/app/application_clock.hpp>
 #include <antbox/app/input.hpp>
@@ -34,7 +35,7 @@ fixture::fixture() : system_fixture(create_schema())
 auto fixture::tick_at(time_point now) -> std::vector<ant::entity>
 {
     get_env<application_clock>().now = now;
-    ant::change_accumulator changes{db.schema()};
+    ant::batch changes{db.schema()};
     db.execute(update_ripples{}, changes);
     db.flush(std::span{&changes, 1});
     get_env<input>().mouse.left.pressed = false;

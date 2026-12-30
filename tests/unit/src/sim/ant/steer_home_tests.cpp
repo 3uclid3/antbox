@@ -1,6 +1,7 @@
 #include <antbox/sim/ant/steer_home.hpp>
 #include <doctest/doctest.h>
 
+#include <ant/batch.hpp>
 #include <ant/query.hpp>
 #include <ant/schema.hpp>
 #include <antbox/sim/colony/territory.hpp>
@@ -25,7 +26,7 @@ fixture::fixture()
 
 auto fixture::assign(ant::entity home) -> void
 {
-    ant::change_accumulator changes{db.schema()};
+    ant::batch changes{db.schema()};
     db.execute([&](ant::changeset_of<ant::link<affiliation>> cs) {
         cs.link<affiliation, colony, colonist>(home, worker);
     },
@@ -49,7 +50,7 @@ TEST_CASE_FIXTURE(fixture, "steer_home: follows the new colony after reassignmen
     const auto origin = create_entity(position(0.0f, 0.0f), territory(100.0f));
     assign(origin);
     const auto destination = create_entity(position(180.0f, 0.0f), territory(100.0f));
-    ant::change_accumulator changes{db.schema()};
+    ant::batch changes{db.schema()};
     db.execute([&](ant::changeset_of<ant::unlink<affiliation>, ant::link<affiliation>> cs) {
         cs.unlink<affiliation, colony, colonist>(origin, worker);
         cs.link<affiliation, colony, colonist>(destination, worker);

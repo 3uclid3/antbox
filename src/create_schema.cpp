@@ -1,4 +1,5 @@
 #include "create_schema.hpp"
+#include "bench/inspector.hpp"
 
 #include <ant/schema.hpp>
 #include <antbox/app/application_clock.hpp>
@@ -19,27 +20,33 @@
 
 namespace antbox {
 
-auto create_schema() -> ant::schema
+auto create_schema(bench::component_catalog& components) -> ant::schema
 {
     ant::schema::builder builder;
 
     builder.define<application_clock>();
     builder.define<bench::playback>();
-    builder.define<bench::ripple>();
+    components.define<bench::ripple>(builder);
     builder.define<bench::selection>();
     builder.define<camera>();
-    builder.define<color>();
+    components.define<color>(builder);
     builder.define<graphics_context>();
     builder.define<input>();
     builder.define<sim::affiliation>();
     builder.define<sim::clock>();
-    builder.define<sim::position>();
+    components.define<sim::position>(builder);
     builder.define<sim::spatial_index>();
-    builder.define<sim::steering>();
-    builder.define<sim::territory>();
-    builder.define<sim::velocity>();
+    components.define<sim::steering>(builder);
+    components.define<sim::territory>(builder);
+    components.define<sim::velocity>(builder);
 
     return builder.build();
+}
+
+auto create_schema() -> ant::schema
+{
+    bench::component_catalog components;
+    return create_schema(components);
 }
 
 } // namespace antbox

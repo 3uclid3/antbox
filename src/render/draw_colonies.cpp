@@ -5,6 +5,7 @@
 #include <ant/env.hpp>
 #include <ant/query.hpp>
 #include <antbox/render/color.hpp>
+#include <antbox/render/graphics_context.hpp>
 #include <antbox/sim/colony/territory.hpp>
 #include <antbox/sim/motion/position.hpp>
 

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <random>
 
+#include <ant/batch.hpp>
 #include <ant/query.hpp>
 #include <antbox/app/input.hpp>
 #include <antbox/bench/playback.hpp>
@@ -119,7 +120,7 @@ TEST_CASE_FIXTURE(fixture, "selection: deletion or position loss suppresses the 
     const auto home = colony(0, 0);
     REQUIRE(click({400, 300}) == home);
     REQUIRE(highlight().has_value());
-    ant::change_accumulator changes{db.schema()};
+    ant::batch changes{db.schema()};
     SUBCASE("destroy")
     {
         db.execute([home](ant::changeset_of<ant::destroy> cs) { cs.destroy(home); }, changes);
@@ -138,7 +139,7 @@ TEST_CASE_FIXTURE(fixture, "selection: ant ring follows movement and keeps a con
 {
     const auto home = colony(100, 0);
     const auto worker = create_entity(sim::position{0, 0}, sim::velocity{40, 0}, sim::steering{});
-    ant::change_accumulator changes{db.schema()};
+    ant::batch changes{db.schema()};
     db.execute([=](ant::changeset_of<ant::link<sim::affiliation>> cs) {
         cs.link<sim::affiliation, sim::colony, sim::colonist>(home, worker);
     },

@@ -3,6 +3,7 @@ add_executable(antbox_unit
   src/bootstrap_simulation_tests.cpp
   src/app/tick_accumulator_tests.cpp
   src/bench/format_tick_count_tests.cpp
+  src/bench/inspector_tests.cpp
   src/bench/playback_tests.cpp
   src/bench/ripple_tests.cpp
   src/bench/selection_tests.cpp

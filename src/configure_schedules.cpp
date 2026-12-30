@@ -1,24 +1,37 @@
 #include "configure_schedules.hpp"
+#include "bench/inspector.hpp"
 
 #include <ant/scheduler.hpp>
+#include <antbox/app/application_clock.hpp>
+#include <antbox/app/input.hpp>
 #include <antbox/app/poll_input.hpp>
 #include <antbox/app/poll_window.hpp>
 #include <antbox/bench/draw_playback.hpp>
+#include <antbox/bench/playback.hpp>
 #include <antbox/bench/ripple.hpp>
 #include <antbox/bench/selection.hpp>
 #include <antbox/render/begin_render.hpp>
 #include <antbox/render/begin_render_rlimgui.hpp>
 #include <antbox/render/begin_render_world.hpp>
+#include <antbox/render/camera.hpp>
+#include <antbox/render/color.hpp>
 #include <antbox/render/draw_ants.hpp>
 #include <antbox/render/draw_colonies.hpp>
 #include <antbox/render/end_render.hpp>
 #include <antbox/render/end_render_rlimgui.hpp>
 #include <antbox/render/end_render_world.hpp>
+#include <antbox/render/graphics_context.hpp>
 #include <antbox/render/update_camera.hpp>
 #include <antbox/sim/ant/steer_home.hpp>
 #include <antbox/sim/ant/wander.hpp>
+#include <antbox/sim/colony/territory.hpp>
 #include <antbox/sim/motion/move.hpp>
+#include <antbox/sim/motion/position.hpp>
+#include <antbox/sim/motion/steering.hpp>
+#include <antbox/sim/motion/velocity.hpp>
+#include <antbox/sim/spatial_index.hpp>
 #include <antbox/sim/time/advance_clock.hpp>
+#include <antbox/sim/time/clock.hpp>
 
 namespace antbox {
 
@@ -56,7 +69,7 @@ auto configure_simulation_schedule(ant::scheduler& scheduler) -> void
     scheduler.compile<simulation_schedule>();
 }
 
-auto configure_rendering_schedule(ant::scheduler& scheduler) -> void
+auto configure_rendering_schedule(ant::scheduler& scheduler, bench::draw_inspector inspector) -> void
 {
     // pre_render stage
     auto pre_render = scheduler.stage<rendering_schedule::pre_render>();
@@ -84,6 +97,7 @@ auto configure_rendering_schedule(ant::scheduler& scheduler) -> void
     // render_imgui stage
     auto render_imgui = scheduler.stage<rendering_schedule::render_imgui>();
     render_imgui.add<bench::draw_playback>();
+    render_imgui.add(inspector);
 
     // post_render_imgui stage
     auto post_render_imgui = scheduler.stage<rendering_schedule::post_render_imgui>();
@@ -98,11 +112,11 @@ auto configure_rendering_schedule(ant::scheduler& scheduler) -> void
 
 } // namespace
 
-auto configure_schedules(ant::scheduler& scheduler) -> void
+auto configure_schedules(ant::scheduler& scheduler, bench::draw_inspector inspector) -> void
 {
     configure_application_schedule(scheduler);
     configure_simulation_schedule(scheduler);
-    configure_rendering_schedule(scheduler);
+    configure_rendering_schedule(scheduler, inspector);
 }
 
 } // namespace antbox

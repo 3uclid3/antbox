@@ -33,8 +33,9 @@ ctest --test-dir build --output-on-failure
 
 Left-click an ant or the center of a colony to select it, even while paused.
 An amber ripple marks each world click, including misses. A white ring
-follows the selected entity. Click empty space or press
-Escape to clear the selection. Close the window to quit.
+follows the selected entity. The upper-right inspector lists its components.
+Click empty space or press Escape to clear the selection. Close the window
+to quit.
 
 ## Spatial queries
 
@@ -50,7 +51,7 @@ handle in those cells. Read positions from the ECS for exact distance checks.
 
 ## Developing with ant
 
-The default presets fetch the pinned version of `ant`. When the `ant` and `antbox` repositories are sibling directories, use a local preset to build against the local checkout instead:
+Antbox enables the scheduler and read-only reflection libraries from `ant`. The default presets fetch the pinned version of `ant`. When the `ant` and `antbox` repositories are sibling directories, use a local preset to build against the local checkout instead:
 
 ```text
 projects/

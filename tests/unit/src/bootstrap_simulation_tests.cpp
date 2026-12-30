@@ -2,6 +2,7 @@
 
 #include <utility>
 
+#include <ant/batch.hpp>
 #include <ant/changeset.hpp>
 #include <ant/database.hpp>
 #include <ant/query.hpp>
@@ -89,7 +90,7 @@ spatial_fixture::spatial_fixture() : system_fixture(create_schema())
 template<typename Function>
 auto spatial_fixture::apply(Function function) -> void
 {
-    ant::change_accumulator changes{db.schema()};
+    ant::batch changes{db.schema()};
     db.execute(std::move(function), changes);
     db.flush(std::span{&changes, 1});
 }

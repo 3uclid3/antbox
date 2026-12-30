@@ -2,6 +2,7 @@
 
 #include <random>
 
+#include <ant/batch.hpp>
 #include <ant/changeset.hpp>
 #include <ant/database.hpp>
 #include <ant/env.hpp>
@@ -67,7 +68,7 @@ auto bootstrap_simulation(ant::database& database, float delta) -> void
 {
     register_spatial_callbacks(database);
 
-    ant::change_accumulator accumulator{database.schema()};
+    ant::batch changes{database.schema()};
     database.execute([delta](ant::changeset<bootstrap_changeset_signature> cs) {
         cs.set_env<camera>();
         cs.set_env<sim::clock>(sim::clock{.delta = delta});
@@ -107,8 +108,8 @@ auto bootstrap_simulation(ant::database& database, float delta) -> void
             }
         }
     },
-                     accumulator);
-    database.flush(std::span{&accumulator, 1U});
+                     changes);
+    database.flush(std::span{&changes, 1U});
 }
 
 } // namespace antbox

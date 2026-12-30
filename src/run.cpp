@@ -15,6 +15,7 @@
 #include <antbox/core/chrono.hpp>
 #include <antbox/render/graphics_context.hpp>
 
+#include "bench/inspector.hpp"
 #include "bootstrap_simulation.hpp"
 #include "configure_schedules.hpp"
 #include "create_schema.hpp"
@@ -80,7 +81,7 @@ public:
     {
         constexpr std::size_t max_ticks_per_frame = 8;
 
-        configure_schedules(_scheduler);
+        configure_schedules(_scheduler, {_database.inspect(), _components});
 
         bootstrap_simulation(_database, std::chrono::duration<float>(_tick_accumulator.target_delta()).count());
 
@@ -133,7 +134,8 @@ private:
     }
 
 private:
-    ant::database _database{create_schema()};
+    bench::component_catalog _components;
+    ant::database _database{create_schema(_components)};
     ant::scheduler _scheduler{_database};
 
     tick_accumulator _tick_accumulator{std::chrono::duration_cast<chrono::clock::duration>(std::chrono::duration<double>{1.0 / 60.0})};

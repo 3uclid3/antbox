@@ -2,7 +2,7 @@
 
 #include <utility>
 
-#include <ant/change_accumulator.hpp>
+#include <ant/batch.hpp>
 #include <ant/changeset.hpp>
 #include <ant/database.hpp>
 #include <ant/env.hpp>
@@ -37,7 +37,7 @@ auto system_fixture::get_env() -> T&
 template<typename... T>
 auto system_fixture::set_env(T... values) -> void
 {
-    ant::change_accumulator changes{db.schema()};
+    ant::batch changes{db.schema()};
     db.execute([&](ant::changeset_of<ant::set_env<T...>> cs) {
         (cs.template set_env<T>(std::move(values)), ...);
     },
@@ -48,7 +48,7 @@ auto system_fixture::set_env(T... values) -> void
 template<typename... T>
 auto system_fixture::create_entity(T... values) -> ant::entity
 {
-    ant::change_accumulator changes{db.schema()};
+    ant::batch changes{db.schema()};
     const auto entity = db.execute([&](ant::changeset_of<ant::create, ant::attach<T...>> cs) {
         const auto e = cs.create();
         (cs.template attach<T>(e, std::move(values)), ...);

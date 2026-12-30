@@ -6,6 +6,8 @@ namespace ant { class scheduler; }
 
 namespace antbox {
 
+namespace bench { struct draw_inspector; }
+
 struct application_schedule
 {
     using stage = ant::stage_of<application_schedule>;
@@ -54,6 +56,6 @@ struct rendering_schedule
     {};
 };
 
-auto configure_schedules(ant::scheduler& scheduler) -> void;
+auto configure_schedules(ant::scheduler& scheduler, bench::draw_inspector inspector) -> void;
 
 } // namespace antbox
