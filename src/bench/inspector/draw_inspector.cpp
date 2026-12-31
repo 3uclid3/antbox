@@ -9,11 +9,8 @@
 #include <ant/query.hpp>
 #include <ant/reflection/registry.hpp>
 #include <antbox/bench/inspector/relation_inspector.hpp>
-#include <antbox/bench/selection/marker.hpp>
 #include <antbox/bench/selection/selection.hpp>
-#include <antbox/sim/colony/territory.hpp>
 #include <antbox/sim/motion/position.hpp>
-#include <antbox/sim/motion/velocity.hpp>
 
 namespace antbox::bench {
 
@@ -44,7 +41,7 @@ auto draw_fields(const field_inspector::fields& fields) -> void
     }
 }
 
-auto draw_relations(const relation_inspector::relations& relations, selection& state, selectable_ants& ants, selectable_colonies& colonies) -> void
+auto draw_relations(const relation_inspector::relations& relations, selection& state, ant::query_of<const sim::position>& positions) -> void
 {
     if (relations.empty())
     {
@@ -54,7 +51,7 @@ auto draw_relations(const relation_inspector::relations& relations, selection& s
     ImGui::SeparatorText("Relationships");
     for (const auto& row : relations)
     {
-        if (!row.target || !find_marker(*row.target, ants, colonies))
+        if (!row.target || !positions.row(*row.target))
         {
             ImGui::TextWrapped("%s", row.text.c_str());
             continue;
@@ -68,7 +65,7 @@ auto draw_relations(const relation_inspector::relations& relations, selection& s
 
 } // namespace
 
-auto draw_inspector::operator()(ant::env_of<selection> env, selectable_ants ants, selectable_colonies colonies) const -> void
+auto draw_inspector::operator()(ant::env_of<selection> env, ant::query_of<const sim::position> positions) const -> void
 {
     auto& state = env.get<selection>();
     const auto selected = state.selected;
@@ -90,7 +87,7 @@ auto draw_inspector::operator()(ant::env_of<selection> env, selectable_ants ants
         {
             state.toggle_follow();
         }
-        draw_relations(relations.inspect(*selected), state, ants, colonies);
+        draw_relations(relations.inspect(*selected), state, positions);
         ImGui::SeparatorText("Components");
         types.visit_components(inspector, *selected, [this](ant::reflection::const_value_ref component) {
             const auto name = component.type().name();

@@ -49,20 +49,12 @@ fixture::fixture() : system_fixture(create_schema())
 
 auto fixture::colony(float x, float y) -> ant::entity
 {
-    return create_entity(sim::position{x, y}, sim::territory{180.0F}, color::blue);
+    return create_entity(sim::position{x, y}, sim::territory{180.0F});
 }
 
 auto fixture::worker_at_origin() -> ant::entity
 {
-    const auto home = colony(100, 0);
-    const auto worker = create_entity(sim::position{0, 0}, sim::velocity{40, 0}, sim::steering{});
-    ant::batch changes{db.schema()};
-    db.execute([=](ant::changeset_of<ant::link<sim::affiliation>> cs) {
-        cs.link<sim::affiliation, sim::colony, sim::colonist>(home, worker);
-    },
-               changes);
-    db.flush(std::span{&changes, 1});
-    return worker;
+    return create_entity(sim::position{0, 0}, sim::velocity{40, 0}, sim::steering{});
 }
 
 auto fixture::click(vec2 screen) -> std::optional<ant::entity>
@@ -89,8 +81,8 @@ auto fixture::frame(int ticks) -> void
 
 auto fixture::highlight() -> std::optional<draw_selection::ring>
 {
-    return db.execute([](ant::env_of<const selection, const camera> env, selectable_ants ants, selectable_colonies colonies) {
-        return draw_selection::resolve(env.get<selection>(), env.get<camera>().zoom, ants, colonies);
+    return db.execute([](ant::env_of<const selection, const camera> env, ant::query<draw_selection::query_signature> targets) {
+        return draw_selection::resolve(env.get<selection>(), env.get<camera>().zoom, targets);
     });
 }
 
@@ -124,6 +116,34 @@ TEST_CASE_FIXTURE(fixture, "selection: closest visible center wins with stable h
     CHECK(click({400, 300}) == std::min(left, right));
     CHECK(click({399, 300}) == left);
     CHECK(click({401, 300}) == right);
+}
+
+TEST_CASE_FIXTURE(fixture, "selection: picking and ring size do not require color or affiliation")
+{
+    const auto worker = create_entity(sim::position{10, 0}, sim::velocity{});
+    const auto home = colony(80, 0);
+    REQUIRE(click({416, 300}) == worker);
+    const auto small = highlight();
+    REQUIRE(small.has_value());
+    CHECK_EQ(small->inner_radius, ant_marker_radius + 3.0F);
+    CHECK_FALSE(click({417, 300}).has_value());
+
+    REQUIRE(click({493, 300}) == home);
+    const auto large = highlight();
+    REQUIRE(large.has_value());
+    CHECK_EQ(large->inner_radius, colony_marker_radius + 3.0F);
+}
+
+TEST_CASE_FIXTURE(fixture, "follow: an already selected entity needs only a position")
+{
+    const auto target = create_entity(sim::position{50, -10});
+    auto& state = get_env<selection>();
+    state.select(target);
+    get_env<input>().keyboard.f.pressed = true;
+    frame();
+    CHECK(state.following);
+    CHECK_EQ(get_env<camera>().target.x, 50);
+    CHECK_EQ(get_env<camera>().target.y, -10);
 }
 
 TEST_CASE_FIXTURE(fixture, "selection: captured clicks and Escape preserve selection until an uncaptured press")
@@ -315,7 +335,7 @@ TEST_CASE("selection: indexed picks agree with a screen-space scan of the initia
             mouse.position = vec2{400, 300} + vec2{float(offset(random)), float(offset(random))} * zoom;
             std::optional<ant::entity> expected;
             float best = 0;
-            world.db.execute([&](selectable_ants ants, selectable_colonies colonies) {
+            world.db.execute([&](ant::query_of<const sim::position, const sim::velocity> ants, ant::query_of<const sim::position, const sim::territory> colonies) {
                 auto scan = [&](auto& rows, float radius) {
                     for (auto row : rows)
                     {
