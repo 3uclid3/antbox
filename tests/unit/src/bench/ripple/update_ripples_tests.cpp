@@ -10,10 +10,11 @@
 #include <antbox/app/application_clock.hpp>
 #include <antbox/app/input/input.hpp>
 #include <antbox/bench/playback/playback.hpp>
+#include <antbox/setup/bootstrap_simulation.hpp>
+#include <antbox/setup/configure_lifecycle.hpp>
+#include <antbox/setup/create_schema.hpp>
 #include <antbox/sim/spatial_index.hpp>
 
-#include "../../../../../src/bootstrap_simulation.hpp"
-#include "../../../../../src/create_schema.hpp"
 #include "../../system_fixture.hpp"
 
 namespace antbox::bench { namespace {
@@ -29,6 +30,7 @@ struct fixture : system_fixture
 
 fixture::fixture() : system_fixture(create_schema())
 {
+    configure_lifecycle(db);
     bootstrap_simulation(db, 1.0F / 60.0F);
     get_env<playback>().toggle();
 }

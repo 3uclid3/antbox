@@ -42,9 +42,9 @@ add_library(antbox::antbox ALIAS antbox)
 target_link_libraries(antbox
   PUBLIC
     ant::ant
-  PRIVATE
     ant::reflection
     ant::scheduler
+  PRIVATE
     antbox_warnings
     rlimgui::rlimgui
 )
@@ -61,6 +61,8 @@ target_sources(antbox
       include/antbox/app/input/poll_input.hpp
       include/antbox/app/tick_accumulator.hpp
       include/antbox/app/window/poll_window.hpp
+      include/antbox/bench/inspector/draw_inspector.hpp
+      include/antbox/bench/inspector/field_inspector.hpp
       include/antbox/bench/playback/draw_playback.hpp
       include/antbox/bench/playback/format_tick_count.hpp
       include/antbox/bench/playback/playback.hpp
@@ -68,6 +70,7 @@ target_sources(antbox
       include/antbox/bench/ripple/ripple.hpp
       include/antbox/bench/ripple/update_ripples.hpp
       include/antbox/bench/selection/draw_selection.hpp
+      include/antbox/bench/selection/marker.hpp
       include/antbox/bench/selection/select_entity.hpp
       include/antbox/bench/selection/selection.hpp
       include/antbox/bench/selection/selection_queries.hpp
@@ -88,6 +91,10 @@ target_sources(antbox
       include/antbox/render/world/draw_colonies.hpp
       include/antbox/run.hpp
       include/antbox/sim/ant/affiliation.hpp
+      include/antbox/setup/bootstrap_simulation.hpp
+      include/antbox/setup/configure_lifecycle.hpp
+      include/antbox/setup/configure_schedules.hpp
+      include/antbox/setup/create_schema.hpp
       include/antbox/sim/ant/steer_home.hpp
       include/antbox/sim/ant/wander.hpp
       include/antbox/sim/colony/territory.hpp
@@ -103,8 +110,8 @@ target_sources(antbox
     src/app/input/poll_input.cpp
     src/app/tick_accumulator.cpp
     src/app/window/poll_window.cpp
-    src/bench/inspector.cpp
-    src/bench/inspector.hpp
+    src/bench/inspector/draw_inspector.cpp
+    src/bench/inspector/field_inspector.cpp
     src/bench/playback/draw_playback.cpp
     src/bench/playback/format_tick_count.cpp
     src/bench/playback/playback.cpp
@@ -112,7 +119,6 @@ target_sources(antbox
     src/bench/ripple/update_ripples.cpp
     src/bench/selection/draw_selection.cpp
     src/bench/selection/marker.cpp
-    src/bench/selection/marker.hpp
     src/bench/selection/select_entity.cpp
     src/render/camera/update_camera.cpp
     src/render/color.cpp
@@ -124,18 +130,16 @@ target_sources(antbox
     src/render/pipeline/end_render_world.cpp
     src/render/world/draw_ants.cpp
     src/render/world/draw_colonies.cpp
+    src/setup/bootstrap_simulation.cpp
+    src/setup/configure_lifecycle.cpp
+    src/setup/configure_schedules.cpp
+    src/setup/create_schema.cpp
     src/sim/ant/steer_home.cpp
     src/sim/ant/wander.cpp
     src/sim/motion/move.cpp
     src/sim/spatial_index.cpp
     src/sim/time/advance_clock.cpp
     src/run.cpp
-    src/bootstrap_simulation.hpp
-    src/bootstrap_simulation.cpp
-    src/configure_schedules.hpp
-    src/configure_schedules.cpp
-    src/create_schema.hpp
-    src/create_schema.cpp
 )
 rlimgui_embed_font(
   TARGET antbox

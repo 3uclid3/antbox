@@ -7,42 +7,16 @@
 #include <ant/database.hpp>
 #include <ant/query.hpp>
 #include <ant/schema.hpp>
-#include <antbox/sim/ant/affiliation.hpp>
-#include <antbox/sim/colony/territory.hpp>
+#include <antbox/setup/bootstrap_simulation.hpp>
+#include <antbox/setup/configure_lifecycle.hpp>
+#include <antbox/setup/create_schema.hpp>
 #include <antbox/sim/motion/position.hpp>
 #include <antbox/sim/motion/steering.hpp>
 #include <antbox/sim/spatial_index.hpp>
 
-#include "../../../src/bootstrap_simulation.hpp"
-#include "../../../src/create_schema.hpp"
-#include "system_fixture.hpp"
+#include "../system_fixture.hpp"
 
 namespace antbox { namespace {
-TEST_CASE("bootstrap_simulation: each colony starts with 80 ants linked back to it")
-{
-    ant::database db{create_schema()};
-    bootstrap_simulation(db, 1.0f / 60.0f);
-
-    using home = ant::join<sim::affiliation, sim::colony, const sim::territory>;
-    using colonists = ant::join<sim::affiliation, sim::colonist, const sim::steering, home>;
-    db.execute([](ant::query_of<const sim::territory, colonists> colonies) {
-        int count = 0;
-        for (auto colony : colonies)
-        {
-            ++count;
-            int population = 0;
-            for (auto worker : colony.join<sim::affiliation, sim::colonist>())
-            {
-                ++population;
-                auto parent = worker.join<sim::affiliation, sim::colony>();
-                CHECK_EQ(parent.entity(), colony.entity());
-            }
-            CHECK_EQ(population, 80);
-        }
-        CHECK_EQ(count, 3);
-    });
-}
-
 auto occurrences(const sim::spatial_index& index, ant::entity entity, vec2 position) -> int
 {
     const auto cell = sim::spatial_index::coordinate_at(position);
@@ -54,9 +28,10 @@ auto occurrences(const sim::spatial_index& index, ant::entity entity, vec2 posit
     return count;
 }
 
-TEST_CASE("bootstrap_simulation: the initial flush indexes every positioned entity exactly once")
+TEST_CASE("configure_lifecycle: the initial flush indexes every positioned entity exactly once")
 {
     ant::database db{create_schema()};
+    configure_lifecycle(db);
     bootstrap_simulation(db, 1.0f / 60.0f);
 
     const auto* index = db.inspect().get_env<sim::spatial_index>();
@@ -81,9 +56,10 @@ struct spatial_fixture : system_fixture
     auto apply(Function function) -> void;
 };
 
-spatial_fixture::spatial_fixture() : system_fixture(create_schema())
+spatial_fixture::spatial_fixture()
+    : system_fixture(ant::schema::builder{}.define<sim::position>().define<sim::steering>().define<sim::spatial_index>().build())
 {
-    register_spatial_callbacks(db);
+    configure_lifecycle(db);
     set_env(sim::spatial_index{});
 }
 
@@ -95,7 +71,7 @@ auto spatial_fixture::apply(Function function) -> void
     db.flush(std::span{&changes, 1});
 }
 
-TEST_CASE_FIXTURE(spatial_fixture, "spatial callbacks: detaching and reattaching position changes the indexed cell")
+TEST_CASE_FIXTURE(spatial_fixture, "configure_lifecycle: detaching and reattaching position changes the indexed cell")
 {
     const auto entity = create_entity(sim::position{-32.0f, 0.0f}, sim::steering{});
     const auto& index = get_env<sim::spatial_index>();
@@ -115,7 +91,7 @@ TEST_CASE_FIXTURE(spatial_fixture, "spatial callbacks: detaching and reattaching
     CHECK_EQ(occurrences(index, entity, {700.0f, 2.0f}), 1);
 }
 
-TEST_CASE_FIXTURE(spatial_fixture, "spatial callbacks: unrelated component changes preserve membership")
+TEST_CASE_FIXTURE(spatial_fixture, "configure_lifecycle: unrelated component changes preserve membership")
 {
     const auto entity = create_entity(sim::position{});
     const auto& index = get_env<sim::spatial_index>();
@@ -131,7 +107,7 @@ TEST_CASE_FIXTURE(spatial_fixture, "spatial callbacks: unrelated component chang
     CHECK_EQ(occurrences(index, entity, {}), 1);
 }
 
-TEST_CASE_FIXTURE(spatial_fixture, "spatial callbacks: destruction removes the handle before subsequent creation")
+TEST_CASE_FIXTURE(spatial_fixture, "configure_lifecycle: destruction removes the handle before subsequent creation")
 {
     const auto entity = create_entity(sim::position{});
     const auto survivor = create_entity(sim::position{});

@@ -2,13 +2,13 @@
 #include <doctest/doctest.h>
 
 #include <ant/schema.hpp>
+#include <antbox/setup/configure_lifecycle.hpp>
 #include <antbox/sim/motion/position.hpp>
 #include <antbox/sim/motion/steering.hpp>
 #include <antbox/sim/motion/velocity.hpp>
 #include <antbox/sim/spatial_index.hpp>
 #include <antbox/sim/time/clock.hpp>
 
-#include "../../../../../src/bootstrap_simulation.hpp"
 #include "../../system_fixture.hpp"
 
 namespace antbox::sim { namespace {
@@ -22,7 +22,7 @@ struct fixture : system_fixture
 fixture::fixture()
     : system_fixture(ant::schema::builder{}.define<clock>().define<position>().define<velocity>().define<steering>().define<spatial_index>().build())
 {
-    register_spatial_callbacks(db);
+    configure_lifecycle(db);
     set_env(clock{.delta = 0.5F}, spatial_index{});
 }
 

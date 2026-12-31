@@ -2,14 +2,15 @@
 
 ## Project overview
 
-`antbox` is an experimental ant-colony simulation sandbox built with the C++26 `ant` Entity Component System library. Most application behavior belongs in the `antbox` static library; `antbox.app` is the thin executable entry point and produces the `antbox` binary.
+`antbox` is an experimental ant-colony simulation sandbox built with the C++26 `ant` Entity Component System library. The product is the `antbox` executable. The `antbox.app` target and unit tests link the same internal `antbox` static library so tests can exercise application behavior directly.
 
-The repository deliberately uses the following source layout:
+## Source layout
 
-- Public headers are under `include/antbox`.
-- Library implementation files are under `src`.
-- The executable entry point is under `app`.
-- Runtime unit tests are under `tests/unit/src`.
+- Put all application headers under `include/antbox`, including internal helpers. Use `#include <antbox/...>` in application code and tests.
+- Keep only `.cpp` implementation files under `src`. Mirror the feature paths under `include/antbox`.
+- Keep the executable entry point in `app/main.cpp`.
+- Mirror feature paths under `tests/unit/src` for runtime unit tests. Keep test-only helpers there.
+- Group related files by feature, such as `app/input`, `bench/selection`, `render/camera`, and `sim/motion`. Shared types can stay at the parent level.
 
 ## Product direction
 
@@ -46,8 +47,8 @@ Do not change the pinned remote revision merely to select a local checkout. Use 
 - Put simulation and application behavior in the `antbox` library.
 - Link consumers and tests through the `antbox::antbox` alias.
 - Keep `antbox.app` limited to executable startup and process-level concerns.
-- Add every new public header and implementation file to `target_sources` in the top-level `CMakeLists.txt`.
-- Keep dependencies linked at the narrowest appropriate visibility. `ant` is public because it may appear in the `antbox` API.
+- Register every application header in the `PUBLIC FILE_SET HEADERS` section of `target_sources(antbox ...)` and every library `.cpp` in its `PRIVATE` section.
+- Link dependencies needed by headers as `PUBLIC` so the executable and tests inherit them through `antbox::antbox`. Keep implementation-only dependencies `PRIVATE`.
 - Treat warnings as errors and avoid introducing compiler warnings.
 
 ## Code conventions
@@ -55,7 +56,8 @@ Do not change the pinned remote revision merely to select a local checkout. Use 
 - Follow the repository `.clang-format`; format changed C++ files with `clang-format -i`.
 - Keep function declarations and definitions separate, even in headers. Explicitly defaulted functions may remain in the enclosing class or struct, and valid correctness-driven exceptions are allowed.
 - Keep out-of-class definitions in declaration order: define nested class and struct methods first, each in their declaration order, then define the enclosing type's methods in declaration order.
-- Keep public declarations under `include/antbox` and non-public implementation details under `src`.
+- Use one ECS system per file. Give each system its own matching header and source file named after the system, such as `bench/selection/select_entity.hpp` and `bench/selection/select_entity.cpp`.
+- Keep shared state, components, and query aliases in their own headers alongside the systems that use them.
 - Prefer testable library APIs over behavior implemented directly in `main`.
 - Keep changes focused and avoid adding abstraction or directory layers without a concrete need.
 

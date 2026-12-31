@@ -14,6 +14,9 @@
 #include <antbox/render/graphics_context.hpp>
 #include <antbox/render/world/draw_ants.hpp>
 #include <antbox/render/world/draw_colonies.hpp>
+#include <antbox/setup/bootstrap_simulation.hpp>
+#include <antbox/setup/configure_lifecycle.hpp>
+#include <antbox/setup/create_schema.hpp>
 #include <antbox/sim/colony/territory.hpp>
 #include <antbox/sim/motion/move.hpp>
 #include <antbox/sim/motion/position.hpp>
@@ -22,8 +25,6 @@
 #include <antbox/sim/spatial_index.hpp>
 #include <antbox/sim/time/clock.hpp>
 
-#include "../../../../../src/bootstrap_simulation.hpp"
-#include "../../../../../src/create_schema.hpp"
 #include "../../system_fixture.hpp"
 
 namespace antbox::bench { namespace {
@@ -38,7 +39,7 @@ struct fixture : system_fixture
 
 fixture::fixture() : system_fixture(create_schema())
 {
-    register_spatial_callbacks(db);
+    configure_lifecycle(db);
     set_env(selection{}, camera{}, input{}, graphics_context{.viewport_size = {800, 600}}, sim::spatial_index{}, playback{}, sim::clock{.delta = 1.0F});
 }
 
@@ -163,6 +164,7 @@ TEST_CASE_FIXTURE(fixture, "selection: ant ring follows movement and keeps a con
 TEST_CASE("selection: indexed picks agree with a screen-space scan of the initial population")
 {
     system_fixture world{create_schema()};
+    configure_lifecycle(world.db);
     bootstrap_simulation(world.db, 1.0F / 60.0F);
     world.get_env<graphics_context>().viewport_size = {800, 600};
     auto& cam = world.get_env<camera>();

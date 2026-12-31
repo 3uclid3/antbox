@@ -1,11 +1,11 @@
-#include "configure_schedules.hpp"
-#include "bench/inspector.hpp"
+#include <antbox/setup/configure_schedules.hpp>
 
 #include <ant/scheduler.hpp>
 #include <antbox/app/application_clock.hpp>
 #include <antbox/app/input/input.hpp>
 #include <antbox/app/input/poll_input.hpp>
 #include <antbox/app/window/poll_window.hpp>
+#include <antbox/bench/inspector/draw_inspector.hpp>
 #include <antbox/bench/playback/draw_playback.hpp>
 #include <antbox/bench/playback/playback.hpp>
 #include <antbox/bench/ripple/draw_ripples.hpp>

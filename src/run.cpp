@@ -12,14 +12,14 @@
 #include <ant/scheduler.hpp>
 #include <antbox/app/application_clock.hpp>
 #include <antbox/app/tick_accumulator.hpp>
+#include <antbox/bench/inspector/draw_inspector.hpp>
 #include <antbox/bench/playback/playback.hpp>
 #include <antbox/core/chrono.hpp>
 #include <antbox/render/graphics_context.hpp>
-
-#include "bench/inspector.hpp"
-#include "bootstrap_simulation.hpp"
-#include "configure_schedules.hpp"
-#include "create_schema.hpp"
+#include <antbox/setup/bootstrap_simulation.hpp>
+#include <antbox/setup/configure_lifecycle.hpp>
+#include <antbox/setup/configure_schedules.hpp>
+#include <antbox/setup/create_schema.hpp>
 
 namespace antbox {
 
@@ -82,6 +82,7 @@ public:
     {
         constexpr std::size_t max_ticks_per_frame = 8;
 
+        configure_lifecycle(_database);
         configure_schedules(_scheduler, {_database.inspect(), _types});
 
         bootstrap_simulation(_database, std::chrono::duration<float>(_tick_accumulator.target_delta()).count());

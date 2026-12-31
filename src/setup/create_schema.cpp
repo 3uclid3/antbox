@@ -1,4 +1,4 @@
-#include "create_schema.hpp"
+#include <antbox/setup/create_schema.hpp>
 
 #include <ant/reflection/registry.hpp>
 #include <ant/reflection/schema_extension.hpp>

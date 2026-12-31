@@ -42,13 +42,14 @@ to quit.
 The inspector uses `ant::reflection::registry` populated during schema creation.
 It displays unsupported leaf values by type name. To customize a type, add a
 function returning `field_inspector::fields` from `const T&` and register it
-with `override_with` in [the inspector](src/bench/inspector.cpp). Overrides
-apply to both component roots and nested fields.
+with `override_with` in [the field inspector](src/bench/inspector/field_inspector.cpp).
+Overrides apply to both component roots and nested fields.
 
 ## Spatial queries
 
-Bootstrap creates the [spatial index](include/antbox/sim/spatial_index.hpp)
-as an ECS environment. Attaching a position inserts the entity handle.
+Call `configure_lifecycle(db)` once per database before `bootstrap_simulation`
+to register position callbacks. Bootstrap creates the
+[spatial index](include/antbox/sim/spatial_index.hpp) as an ECS environment. Attaching a position inserts the entity handle.
 Detaching the position or destroying the entity removes it. The movement system
 updates membership when an entity crosses a cell boundary. Other systems
 that change positions in place must also call `update` on cell crossings.
@@ -80,14 +81,20 @@ The current vertical slice renders several colonies of wandering ants. Each ant 
 an ECS entity with position, velocity, steering, and colony membership components.
 Simulation updates run at a fixed timestep independently of rendering.
 
-**The library is the application.**
-Simulation behavior lives in the `antbox` library. The `antbox.app` target is a thin executable entry point, while unit tests link the same library directly.
+**Application structure**
+
+The `antbox.app` executable and unit tests link the same internal `antbox`
+library so tests can exercise application behavior directly. Both use headers
+under `include/antbox`.
+
+The [setup](include/antbox/setup) folder groups schema creation, lifecycle callbacks,
+schedule configuration, and simulation bootstrap.
 
 Application systems live under [input](include/antbox/app/input) and
 [window](include/antbox/app/window). Use `<antbox/app/input/input.hpp>` to
 access the current frame’s mouse and keyboard state.
 
-The workbench groups [playback](include/antbox/bench/playback),
+The workbench groups [inspector](include/antbox/bench/inspector), [playback](include/antbox/bench/playback),
 [ripple](include/antbox/bench/ripple), and [selection](include/antbox/bench/selection)
 by feature. Each system has its own header and source file. Include the state
 header directly when you only need the data, such as

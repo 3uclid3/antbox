@@ -7,14 +7,11 @@
 #include <unordered_map>
 #include <vector>
 
-#include <ant/env_fwd.hpp>
-#include <ant/inspector.hpp>
-#include <ant/reflection/registry.hpp>
+#include <ant/reflection/const_value_ref.hpp>
+#include <ant/reflection/type.hpp>
 #include <antbox/render/color.hpp>
 
 namespace antbox::bench {
-
-struct selection;
 
 [[nodiscard]] auto component_label(const ant::reflection::type& type) -> std::string_view;
 
@@ -51,14 +48,5 @@ auto field_inspector::override_with(fields (*format)(const T&)) -> void
         return format(*value.try_as<T>());
     });
 }
-
-struct draw_inspector
-{
-    ant::inspector inspector;
-    const ant::reflection::registry& types;
-    field_inspector formatter{};
-
-    auto operator()(ant::env_of<const selection> env) const -> void;
-};
 
 } // namespace antbox::bench

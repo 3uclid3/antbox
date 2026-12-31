@@ -1,9 +1,9 @@
 # antbox_unit
 add_executable(antbox_unit
-  src/bootstrap_simulation_tests.cpp
   src/app/input/input_tests.cpp
   src/app/tick_accumulator_tests.cpp
-  src/bench/inspector_tests.cpp
+  src/bench/inspector/field_inspector_tests.cpp
+  src/bench/inspector/inspector_tests.cpp
   src/bench/playback/format_tick_count_tests.cpp
   src/bench/playback/playback_tests.cpp
   src/bench/ripple/update_ripples_tests.cpp
@@ -13,6 +13,8 @@ add_executable(antbox_unit
   src/render/camera/update_camera_tests.cpp
   src/sim/ant/steer_home_tests.cpp
   src/sim/motion/move_tests.cpp
+  src/setup/bootstrap_simulation_tests.cpp
+  src/setup/configure_lifecycle_tests.cpp
   src/sim/spatial_index_tests.cpp
 
   src/system_fixture.hpp
@@ -24,7 +26,6 @@ target_link_libraries(antbox_unit
     PRIVATE
       antbox_warnings
       antbox::antbox
-      ant::reflection
       ant::testing
       doctest::doctest
 )

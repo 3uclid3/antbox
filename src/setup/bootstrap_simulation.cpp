@@ -1,11 +1,10 @@
-#include "bootstrap_simulation.hpp"
+#include <antbox/setup/bootstrap_simulation.hpp>
 
 #include <random>
 
 #include <ant/batch.hpp>
 #include <ant/changeset.hpp>
 #include <ant/database.hpp>
-#include <ant/env.hpp>
 #include <antbox/app/application_clock.hpp>
 #include <antbox/app/input/input.hpp>
 #include <antbox/bench/playback/playback.hpp>
@@ -27,19 +26,19 @@ using bootstrap_changeset_signature = ant::changeset_signature<
     ant::create,
     ant::link<sim::affiliation>,
     ant::attach<
+        color,
         sim::position,
-        sim::velocity,
         sim::steering,
         sim::territory,
-        color>,
+        sim::velocity>,
     ant::set_env<
         application_clock,
-        camera,
-        sim::clock,
-        graphics_context,
-        input,
         bench::playback,
         bench::selection,
+        camera,
+        graphics_context,
+        input,
+        sim::clock,
         sim::spatial_index>>;
 
 constexpr std::array centers{
@@ -54,20 +53,8 @@ constexpr std::array colors{
     color::blue,
 };
 
-auto register_spatial_callbacks(ant::database& database) -> void
-{
-    database.on_attach<sim::position>([](ant::entity entity, sim::position& position, ant::env_of<sim::spatial_index> env) {
-        env.get<sim::spatial_index>().insert(entity, position.vec);
-    });
-    database.on_detach<sim::position>([](ant::entity entity, const sim::position&, ant::env_of<sim::spatial_index> env) {
-        env.get<sim::spatial_index>().remove(entity);
-    });
-}
-
 auto bootstrap_simulation(ant::database& database, float delta) -> void
 {
-    register_spatial_callbacks(database);
-
     ant::batch changes{database.schema()};
     database.execute([delta](ant::changeset<bootstrap_changeset_signature> cs) {
         cs.set_env<camera>();
