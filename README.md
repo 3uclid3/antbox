@@ -83,6 +83,21 @@ Simulation updates run at a fixed timestep independently of rendering.
 **The library is the application.**
 Simulation behavior lives in the `antbox` library. The `antbox.app` target is a thin executable entry point, while unit tests link the same library directly.
 
+Application systems live under [input](include/antbox/app/input) and
+[window](include/antbox/app/window). Use `<antbox/app/input/input.hpp>` to
+access the current frame’s mouse and keyboard state.
+
+The workbench groups [playback](include/antbox/bench/playback),
+[ripple](include/antbox/bench/ripple), and [selection](include/antbox/bench/selection)
+by feature. Each system has its own header and source file. Include the state
+header directly when you only need the data, such as
+`<antbox/bench/selection/selection.hpp>` for the selected entity.
+
+Rendering groups [camera controls](include/antbox/render/camera),
+[frame and pass boundaries](include/antbox/render/pipeline), and
+[world drawing](include/antbox/render/world). Shared types `color` and
+`graphics_context` live directly under `render`.
+
 **The sandbox develops alongside the framework.**
 Remote builds stay reproducible by pinning `ant` to a commit, while local presets make it straightforward to evolve both repositories together.
 

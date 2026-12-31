@@ -12,7 +12,7 @@
 #include <ant/scheduler.hpp>
 #include <antbox/app/application_clock.hpp>
 #include <antbox/app/tick_accumulator.hpp>
-#include <antbox/bench/playback.hpp>
+#include <antbox/bench/playback/playback.hpp>
 #include <antbox/core/chrono.hpp>
 #include <antbox/render/graphics_context.hpp>
 

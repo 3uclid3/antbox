@@ -9,7 +9,7 @@
 #include <imgui.h>
 
 #include <ant/env.hpp>
-#include <antbox/bench/selection.hpp>
+#include <antbox/bench/selection/selection.hpp>
 #include <antbox/core/vec2.hpp>
 #include <antbox/sim/motion/velocity.hpp>
 

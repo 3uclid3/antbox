@@ -6,7 +6,9 @@ namespace antbox {
 
 struct application_clock
 {
-    chrono::clock::time_point now{};
+    using time_point = chrono::clock::time_point;
+
+    time_point now{};
     float delta{};
 };
 

@@ -4,11 +4,11 @@
 #include <ant/reflection/schema_extension.hpp>
 #include <ant/schema.hpp>
 #include <antbox/app/application_clock.hpp>
-#include <antbox/app/input.hpp>
-#include <antbox/bench/playback.hpp>
-#include <antbox/bench/ripple.hpp>
-#include <antbox/bench/selection.hpp>
-#include <antbox/render/camera.hpp>
+#include <antbox/app/input/input.hpp>
+#include <antbox/bench/playback/playback.hpp>
+#include <antbox/bench/ripple/ripple.hpp>
+#include <antbox/bench/selection/selection.hpp>
+#include <antbox/render/camera/camera.hpp>
 #include <antbox/render/color.hpp>
 #include <antbox/render/graphics_context.hpp>
 #include <antbox/sim/ant/affiliation.hpp>

@@ -57,30 +57,35 @@ target_sources(antbox
       include
     FILES
       include/antbox/app/application_clock.hpp
-      include/antbox/app/input.hpp
-      include/antbox/app/poll_input.hpp
-      include/antbox/app/poll_window.hpp
+      include/antbox/app/input/input.hpp
+      include/antbox/app/input/poll_input.hpp
       include/antbox/app/tick_accumulator.hpp
-      include/antbox/bench/draw_playback.hpp
-      include/antbox/bench/format_tick_count.hpp
-      include/antbox/bench/playback.hpp
-      include/antbox/bench/ripple.hpp
-      include/antbox/bench/selection.hpp
+      include/antbox/app/window/poll_window.hpp
+      include/antbox/bench/playback/draw_playback.hpp
+      include/antbox/bench/playback/format_tick_count.hpp
+      include/antbox/bench/playback/playback.hpp
+      include/antbox/bench/ripple/draw_ripples.hpp
+      include/antbox/bench/ripple/ripple.hpp
+      include/antbox/bench/ripple/update_ripples.hpp
+      include/antbox/bench/selection/draw_selection.hpp
+      include/antbox/bench/selection/select_entity.hpp
+      include/antbox/bench/selection/selection.hpp
+      include/antbox/bench/selection/selection_queries.hpp
       include/antbox/core/chrono.hpp
       include/antbox/core/spatial_grid.hpp
       include/antbox/core/vec2.hpp
-      include/antbox/render/begin_render.hpp
-      include/antbox/render/begin_render_rlimgui.hpp
-      include/antbox/render/begin_render_world.hpp
-      include/antbox/render/camera.hpp
+      include/antbox/render/camera/camera.hpp
+      include/antbox/render/camera/update_camera.hpp
       include/antbox/render/color.hpp
-      include/antbox/render/draw_ants.hpp
-      include/antbox/render/draw_colonies.hpp
-      include/antbox/render/end_render.hpp
-      include/antbox/render/end_render_rlimgui.hpp
-      include/antbox/render/end_render_world.hpp
       include/antbox/render/graphics_context.hpp
-      include/antbox/render/update_camera.hpp
+      include/antbox/render/pipeline/begin_render.hpp
+      include/antbox/render/pipeline/begin_render_rlimgui.hpp
+      include/antbox/render/pipeline/begin_render_world.hpp
+      include/antbox/render/pipeline/end_render.hpp
+      include/antbox/render/pipeline/end_render_rlimgui.hpp
+      include/antbox/render/pipeline/end_render_world.hpp
+      include/antbox/render/world/draw_ants.hpp
+      include/antbox/render/world/draw_colonies.hpp
       include/antbox/run.hpp
       include/antbox/sim/ant/affiliation.hpp
       include/antbox/sim/ant/steer_home.hpp
@@ -94,26 +99,31 @@ target_sources(antbox
       include/antbox/sim/time/advance_clock.hpp
       include/antbox/sim/time/clock.hpp
   PRIVATE
-    src/app/poll_input.cpp
-    src/app/poll_window.cpp
+    src/app/input/input.cpp
+    src/app/input/poll_input.cpp
     src/app/tick_accumulator.cpp
-    src/bench/draw_playback.cpp
-    src/bench/format_tick_count.cpp
+    src/app/window/poll_window.cpp
     src/bench/inspector.cpp
     src/bench/inspector.hpp
-    src/bench/playback.cpp
-    src/bench/ripple.cpp
-    src/bench/selection.cpp
-    src/render/begin_render.cpp
-    src/render/begin_rlimgui.cpp
-    src/render/begin_render_world.cpp
+    src/bench/playback/draw_playback.cpp
+    src/bench/playback/format_tick_count.cpp
+    src/bench/playback/playback.cpp
+    src/bench/ripple/draw_ripples.cpp
+    src/bench/ripple/update_ripples.cpp
+    src/bench/selection/draw_selection.cpp
+    src/bench/selection/marker.cpp
+    src/bench/selection/marker.hpp
+    src/bench/selection/select_entity.cpp
+    src/render/camera/update_camera.cpp
     src/render/color.cpp
-    src/render/draw_ants.cpp
-    src/render/draw_colonies.cpp
-    src/render/end_render.cpp
-    src/render/end_rlimgui.cpp
-    src/render/end_render_world.cpp
-    src/render/update_camera.cpp
+    src/render/pipeline/begin_render.cpp
+    src/render/pipeline/begin_render_rlimgui.cpp
+    src/render/pipeline/begin_render_world.cpp
+    src/render/pipeline/end_render.cpp
+    src/render/pipeline/end_render_rlimgui.cpp
+    src/render/pipeline/end_render_world.cpp
+    src/render/world/draw_ants.cpp
+    src/render/world/draw_colonies.cpp
     src/sim/ant/steer_home.cpp
     src/sim/ant/wander.cpp
     src/sim/motion/move.cpp
