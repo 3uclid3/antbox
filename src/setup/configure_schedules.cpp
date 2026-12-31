@@ -10,8 +10,9 @@
 #include <antbox/bench/playback/draw_playback.hpp>
 #include <antbox/bench/playback/playback.hpp>
 #include <antbox/bench/ripple/draw_ripples.hpp>
+#include <antbox/bench/ripple/expire_ripples.hpp>
 #include <antbox/bench/ripple/ripple.hpp>
-#include <antbox/bench/ripple/update_ripples.hpp>
+#include <antbox/bench/ripple/spawn_ripple.hpp>
 #include <antbox/bench/selection/draw_selection.hpp>
 #include <antbox/bench/selection/select_entity.hpp>
 #include <antbox/bench/selection/selection.hpp>
@@ -52,7 +53,8 @@ auto configure_application_schedule(ant::scheduler& scheduler) -> void
     auto window_system = update.add<poll_window>();
     auto input_system = update.add<poll_input>();
 
-    update.add<bench::update_ripples>().after(input_system);
+    update.add<bench::expire_ripples>();
+    update.add<bench::spawn_ripple>().after(input_system);
     auto picking = update.add<bench::select_entity>()
                        .after(window_system)
                        .after(input_system);
