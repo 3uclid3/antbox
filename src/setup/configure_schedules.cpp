@@ -15,6 +15,7 @@
 #include <antbox/bench/ripple/ripple.hpp>
 #include <antbox/bench/ripple/spawn_ripple.hpp>
 #include <antbox/bench/selection/draw_selection.hpp>
+#include <antbox/bench/selection/follow_selection.hpp>
 #include <antbox/bench/selection/select_entity.hpp>
 #include <antbox/bench/selection/selection.hpp>
 #include <antbox/render/camera/camera.hpp>
@@ -89,7 +90,9 @@ auto configure_rendering_schedule(ant::scheduler& scheduler, bench::draw_inspect
 
     // pre_render_world stage
     auto pre_render_world = scheduler.stage<rendering_schedule::pre_render_world>();
-    pre_render_world.add<begin_render_world>();
+    // Track the position after all simulation ticks, including a paused step.
+    auto follow = pre_render_world.add<bench::follow_selection>();
+    pre_render_world.add<begin_render_world>().after(follow);
 
     // render_world stage
     auto render_world = scheduler.stage<rendering_schedule::render_world>();

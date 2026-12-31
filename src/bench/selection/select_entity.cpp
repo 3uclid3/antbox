@@ -61,21 +61,30 @@ auto select_entity::operator()(ant::env_of<selection, const input, const camera,
                                selectable_ants ants,
                                selectable_colonies colonies) const -> void
 {
-    auto& selected = env.get<selection>().selected;
+    auto& state = env.get<selection>();
     const auto& in = env.get<input>();
     if (in.keyboard.escape.pressed)
     {
-        selected.reset();
+        state.select(std::nullopt);
     }
     else if (in.mouse.left.pressed)
     {
         const auto& cam = env.get<camera>();
         const auto offset = in.mouse.position - env.get<graphics_context>().viewport_size * 0.5F;
-        selected = pick(cam.target + offset / cam.zoom, cam.zoom, env.get<sim::spatial_index>(), ants, colonies);
+        state.select(pick(cam.target + offset / cam.zoom, cam.zoom, env.get<sim::spatial_index>(), ants, colonies));
     }
-    else if (selected && !find_marker(*selected, ants, colonies))
+    else if (state.selected && !find_marker(*state.selected, ants, colonies))
     {
-        selected.reset();
+        state.select(std::nullopt);
+    }
+
+    if (length_squared(in.arrow_direction()) > 0 || length_squared(in.middle_drag()) > 0)
+    {
+        state.following = false;
+    }
+    else if (in.keyboard.f.pressed)
+    {
+        state.toggle_follow();
     }
 }
 

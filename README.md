@@ -47,6 +47,12 @@ colony. The colony inspector shows its live population, including zero.
 Navigation works while paused and leaves the camera in place. Click empty
 space or press Escape to clear the selection. Close the window to quit.
 
+Press `F` or click **Follow** in the inspector to keep the selected ant or
+colony centered. The mouse wheel zooms around the followed entity, even while
+paused. Press `F` again, click **Stop following**, pan with the arrow keys,
+or drag with the middle mouse button to return to free camera control.
+Changing or clearing the selection also stops following.
+
 The inspector uses `ant::reflection::registry` populated during schema creation.
 It displays unsupported leaf values by type name. To customize a type, add a
 function returning `field_inspector::fields` from `const T&` and register it

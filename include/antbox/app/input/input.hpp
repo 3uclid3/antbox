@@ -25,6 +25,7 @@ struct input
     struct
     {
         trigger escape{};
+        trigger f{};
         trigger space{};
         trigger period{};
         trigger arrow_left{};
@@ -34,6 +35,8 @@ struct input
     } keyboard;
 
     auto apply_capture(bool mouse_captured, bool keyboard_captured) -> void;
+    [[nodiscard]] auto arrow_direction() const -> vec2;
+    [[nodiscard]] auto middle_drag() const -> vec2;
 };
 
 } // namespace antbox

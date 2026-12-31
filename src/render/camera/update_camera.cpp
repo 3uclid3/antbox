@@ -25,13 +25,8 @@ auto update_camera::operator()(ant::env_of<camera, const graphics_context, const
     const input& in = env.get<input>();
     camera& cam = env.get<camera>();
 
-    vec2 direction{
-        static_cast<float>(in.keyboard.arrow_right.down) - static_cast<float>(in.keyboard.arrow_left.down),
-        static_cast<float>(in.keyboard.arrow_down.down) - static_cast<float>(in.keyboard.arrow_up.down),
-    };
-
     // Normalize diagonal input so holding two arrows is not faster than holding one.
-    direction = normalized_or_zero(direction);
+    const vec2 direction = normalized_or_zero(in.arrow_direction());
 
     const vec2 desired_velocity = direction * pan_speed;
 
@@ -44,12 +39,8 @@ auto update_camera::operator()(ant::env_of<camera, const graphics_context, const
     // converts it to world units while preserving the same apparent screen speed.
     cam.target += cam.pan_velocity * (delta / cam.zoom);
 
-    if (in.mouse.middle.down)
-    {
-        // Moving the camera target opposite the drag makes the world follow the
-        // cursor. Mouse delta is also in screen pixels, so convert it by zoom.
-        cam.target -= in.mouse.delta / cam.zoom;
-    }
+    // Move opposite the drag in world units so the world follows the cursor.
+    cam.target -= in.middle_drag() / cam.zoom;
 
     if (in.mouse.wheel != 0.0f)
     {

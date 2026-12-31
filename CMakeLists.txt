@@ -74,6 +74,7 @@ target_sources(antbox
       include/antbox/bench/ripple/ripple.hpp
       include/antbox/bench/ripple/spawn_ripple.hpp
       include/antbox/bench/selection/draw_selection.hpp
+      include/antbox/bench/selection/follow_selection.hpp
       include/antbox/bench/selection/marker.hpp
       include/antbox/bench/selection/select_entity.hpp
       include/antbox/bench/selection/selection.hpp
@@ -127,6 +128,7 @@ target_sources(antbox
     src/bench/ripple/expire_ripples.cpp
     src/bench/ripple/spawn_ripple.cpp
     src/bench/selection/draw_selection.cpp
+    src/bench/selection/follow_selection.cpp
     src/bench/selection/marker.cpp
     src/bench/selection/select_entity.cpp
     src/render/camera/update_camera.cpp

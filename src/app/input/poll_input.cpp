@@ -36,6 +36,7 @@ auto poll_input::operator()(ant::env_of<input> env) const -> void
     update_mouse_button(in.mouse.middle, MOUSE_BUTTON_MIDDLE);
 
     update_keyboard_button(in.keyboard.escape, KEY_ESCAPE);
+    update_keyboard_button(in.keyboard.f, KEY_F);
     update_keyboard_button(in.keyboard.space, KEY_SPACE);
     update_keyboard_button(in.keyboard.period, KEY_PERIOD);
     update_keyboard_button(in.keyboard.arrow_left, KEY_LEFT);

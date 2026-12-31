@@ -61,7 +61,7 @@ auto draw_relations(const relation_inspector::relations& relations, selection& s
         }
         if (ImGui::TextLink(row.text.c_str()))
         {
-            state.selected = row.target;
+            state.select(row.target);
         }
     }
 }
@@ -70,7 +70,8 @@ auto draw_relations(const relation_inspector::relations& relations, selection& s
 
 auto draw_inspector::operator()(ant::env_of<selection> env, selectable_ants ants, selectable_colonies colonies) const -> void
 {
-    const auto selected = env.get<selection>().selected;
+    auto& state = env.get<selection>();
+    const auto selected = state.selected;
     if (!selected || !inspector.contains(*selected))
     {
         return;
@@ -85,7 +86,11 @@ auto draw_inspector::operator()(ant::env_of<selection> env, selectable_ants ants
     if (ImGui::Begin("Entity inspector", nullptr, flags))
     {
         ImGui::Text("Entity #%llu", static_cast<unsigned long long>(*selected));
-        draw_relations(relations.inspect(*selected), env.get<selection>(), ants, colonies);
+        if (ImGui::Button(state.following ? "Stop following (F)" : "Follow (F)", {ImGui::GetContentRegionAvail().x, 0.0F}))
+        {
+            state.toggle_follow();
+        }
+        draw_relations(relations.inspect(*selected), state, ants, colonies);
         ImGui::SeparatorText("Components");
         types.visit_components(inspector, *selected, [this](ant::reflection::const_value_ref component) {
             const auto name = component.type().name();

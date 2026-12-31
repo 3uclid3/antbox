@@ -1,4 +1,5 @@
 #include <antbox/bench/selection/draw_selection.hpp>
+#include <antbox/bench/selection/follow_selection.hpp>
 #include <antbox/bench/selection/select_entity.hpp>
 #include <antbox/bench/selection/selection.hpp>
 #include <doctest/doctest.h>
@@ -9,8 +10,10 @@
 #include <ant/batch.hpp>
 #include <ant/query.hpp>
 #include <antbox/app/input/input.hpp>
+#include <antbox/app/time/application_clock.hpp>
 #include <antbox/bench/playback/playback.hpp>
 #include <antbox/render/camera/camera.hpp>
+#include <antbox/render/camera/update_camera.hpp>
 #include <antbox/render/graphics_context.hpp>
 #include <antbox/render/sim/markers.hpp>
 #include <antbox/setup/bootstrap_simulation.hpp>
@@ -32,19 +35,34 @@ struct fixture : system_fixture
 {
     fixture();
     auto colony(float x, float y) -> ant::entity;
+    auto worker_at_origin() -> ant::entity;
     auto click(vec2 screen) -> std::optional<ant::entity>;
+    auto frame(int ticks = 0) -> void;
     auto highlight() -> std::optional<draw_selection::ring>;
 };
 
 fixture::fixture() : system_fixture(create_schema())
 {
     configure_lifecycle(db);
-    set_env(selection{}, camera{}, input{}, graphics_context{.viewport_size = {800, 600}}, sim::spatial_index{}, playback{}, sim::clock{.delta = 1.0F});
+    set_env(selection{}, camera{}, input{}, graphics_context{.viewport_size = {800, 600}}, application_clock{.delta = 1.0F / 60.0F}, sim::spatial_index{}, playback{}, sim::clock{.delta = 1.0F});
 }
 
 auto fixture::colony(float x, float y) -> ant::entity
 {
     return create_entity(sim::position{x, y}, sim::territory{180.0F}, color::blue);
+}
+
+auto fixture::worker_at_origin() -> ant::entity
+{
+    const auto home = colony(100, 0);
+    const auto worker = create_entity(sim::position{0, 0}, sim::velocity{40, 0}, sim::steering{});
+    ant::batch changes{db.schema()};
+    db.execute([=](ant::changeset_of<ant::link<sim::affiliation>> cs) {
+        cs.link<sim::affiliation, sim::colony, sim::colonist>(home, worker);
+    },
+               changes);
+    db.flush(std::span{&changes, 1});
+    return worker;
 }
 
 auto fixture::click(vec2 screen) -> std::optional<ant::entity>
@@ -55,6 +73,18 @@ auto fixture::click(vec2 screen) -> std::optional<ant::entity>
     db.execute(select_entity{});
     mouse.left.pressed = false;
     return get_env<selection>().selected;
+}
+
+auto fixture::frame(int ticks) -> void
+{
+    db.execute(select_entity{});
+    db.execute(update_camera{});
+    for (int i = 0; i < ticks; ++i)
+    {
+        db.execute(sim::move{});
+    }
+    db.execute(follow_selection{});
+    get_env<input>() = {};
 }
 
 auto fixture::highlight() -> std::optional<draw_selection::ring>
@@ -121,6 +151,7 @@ TEST_CASE_FIXTURE(fixture, "selection: deletion or position loss suppresses the 
     const auto home = colony(0, 0);
     REQUIRE(click({400, 300}) == home);
     REQUIRE(highlight().has_value());
+    get_env<selection>().toggle_follow();
     ant::batch changes{db.schema()};
     SUBCASE("destroy")
     {
@@ -134,18 +165,30 @@ TEST_CASE_FIXTURE(fixture, "selection: deletion or position loss suppresses the 
     CHECK_FALSE(highlight().has_value());
     db.execute(select_entity{});
     CHECK_FALSE(get_env<selection>().selected.has_value());
+    CHECK_FALSE(get_env<selection>().following);
+}
+
+TEST_CASE_FIXTURE(fixture, "follow: losing the target between picking and rendering leaves the camera in place")
+{
+    const auto home = colony(50, 0);
+    REQUIRE(click({450, 300}) == home);
+    get_env<input>().keyboard.f.pressed = true;
+    frame();
+    REQUIRE_EQ(get_env<camera>().target.x, 50);
+
+    db.execute(select_entity{});
+    ant::batch changes{db.schema()};
+    db.execute([home](ant::changeset_of<ant::destroy> cs) { cs.destroy(home); }, changes);
+    db.flush(std::span{&changes, 1});
+    db.execute(follow_selection{});
+    CHECK_FALSE(get_env<selection>().selected.has_value());
+    CHECK_FALSE(get_env<selection>().following);
+    CHECK_EQ(get_env<camera>().target.x, 50);
 }
 
 TEST_CASE_FIXTURE(fixture, "selection: ant ring follows movement and keeps a constant screen thickness")
 {
-    const auto home = colony(100, 0);
-    const auto worker = create_entity(sim::position{0, 0}, sim::velocity{40, 0}, sim::steering{});
-    ant::batch changes{db.schema()};
-    db.execute([=](ant::changeset_of<ant::link<sim::affiliation>> cs) {
-        cs.link<sim::affiliation, sim::colony, sim::colonist>(home, worker);
-    },
-               changes);
-    db.flush(std::span{&changes, 1});
+    const auto worker = worker_at_origin();
     REQUIRE(click({400, 300}) == worker);
     db.execute(sim::move{});
     for (float zoom : {0.1F, 1.0F, 8.0F})
@@ -158,6 +201,98 @@ TEST_CASE_FIXTURE(fixture, "selection: ant ring follows movement and keeps a con
         CHECK_GT(ring->inner_radius, ant_marker_radius);
         CHECK_EQ((ring->outer_radius - ring->inner_radius) * zoom, doctest::Approx(1.5F));
     }
+}
+
+TEST_CASE_FIXTURE(fixture, "follow: F tracks the latest ant position after one or more ticks and toggles off")
+{
+    const auto worker = worker_at_origin();
+    auto& in = get_env<input>();
+    const auto& cam = get_env<camera>();
+    in.keyboard.f.pressed = true;
+    frame();
+    REQUIRE(click({400, 300}) == worker);
+    CHECK_FALSE(get_env<selection>().following);
+
+    in.keyboard.f.pressed = true;
+    in.apply_capture(false, true);
+    frame(1);
+    CHECK_EQ(cam.target.x, 0);
+    in.keyboard.f.pressed = true;
+    frame();
+    CHECK_EQ(cam.target.x, 40);
+    in.keyboard.f.down = true;
+    frame(1);
+    CHECK_EQ(cam.target.x, 80);
+    frame(3);
+    CHECK_EQ(cam.target.x, 200);
+    in.keyboard.f.pressed = true;
+    frame(1);
+    CHECK_EQ(cam.target.x, 200);
+    CHECK(get_env<selection>().selected == worker);
+}
+
+TEST_CASE_FIXTURE(fixture, "follow: paused zoom stays centered on the colony without drifting on release")
+{
+    get_env<playback>().toggle();
+    const auto home = colony(-80, 60);
+    REQUIRE(click({320, 360}) == home);
+    auto& cam = get_env<camera>();
+    cam.pan_velocity = {300, 100};
+    auto& in = get_env<input>();
+    in.keyboard.f.pressed = true;
+    frame();
+    in.mouse.position = {700, 100};
+    in.mouse.wheel = 1;
+    frame();
+    CHECK_GT(cam.zoom, 1);
+    CHECK_EQ(cam.target.x, -80);
+    CHECK_EQ(cam.target.y, 60);
+    in.keyboard.f.pressed = true;
+    frame();
+    CHECK_EQ(cam.target.x, -80);
+    CHECK_EQ(cam.target.y, 60);
+}
+
+TEST_CASE_FIXTURE(fixture, "follow: manual panning takes over immediately and preserves selection")
+{
+    const auto home = colony(50, 0);
+    REQUIRE(click({450, 300}) == home);
+    auto& in = get_env<input>();
+    in.keyboard.f.pressed = true;
+    frame();
+    in.mouse.middle.down = true;
+    frame();
+    REQUIRE(get_env<selection>().following);
+    SUBCASE("keyboard")
+    {
+        in.keyboard.arrow_right.down = true;
+        frame();
+        CHECK_GT(get_env<camera>().target.x, 50);
+    }
+    SUBCASE("drag")
+    {
+        in.mouse.middle.down = true;
+        in.mouse.delta = {10, 0};
+        frame();
+        CHECK_EQ(get_env<camera>().target.x, 40);
+    }
+    CHECK_FALSE(get_env<selection>().following);
+    CHECK(get_env<selection>().selected == home);
+}
+
+TEST_CASE_FIXTURE(fixture, "follow: changing or clearing selection leaves the camera in place")
+{
+    const auto home = colony(50, 0);
+    const auto other = colony(120, 0);
+    REQUIRE(click({450, 300}) == home);
+    get_env<selection>().toggle_follow();
+    frame();
+    SUBCASE("another colony") { CHECK(click({470, 300}) == other); }
+    SUBCASE("empty space") { CHECK_FALSE(click({0, 0}).has_value()); }
+    SUBCASE("Escape") { get_env<input>().keyboard.escape.pressed = true; }
+    frame();
+    CHECK_FALSE(get_env<selection>().following);
+    CHECK_EQ(get_env<camera>().target.x, 50);
 }
 
 TEST_CASE("selection: indexed picks agree with a screen-space scan of the initial population")
