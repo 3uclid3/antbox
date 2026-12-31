@@ -8,10 +8,11 @@
 #include <rlImGui.h>
 
 #include <ant/database.hpp>
+#include <ant/env.hpp>
 #include <ant/reflection/registry.hpp>
 #include <ant/scheduler.hpp>
-#include <antbox/app/application_clock.hpp>
-#include <antbox/app/tick_accumulator.hpp>
+#include <antbox/app/time/application_clock.hpp>
+#include <antbox/app/time/tick_accumulator.hpp>
 #include <antbox/bench/inspector/draw_inspector.hpp>
 #include <antbox/bench/playback/playback.hpp>
 #include <antbox/core/chrono.hpp>
@@ -80,44 +81,19 @@ public:
 
     auto run() -> int
     {
-        constexpr std::size_t max_ticks_per_frame = 8;
-
         configure_lifecycle(_database);
         configure_schedules(_scheduler, {_database.inspect(), _types});
 
         bootstrap_simulation(_database, std::chrono::duration<float>(_tick_accumulator.target_delta()).count());
 
-        // ensure bootstrap doesn't cause a large first frame
-        _last_frame = chrono::clock::now();
-
         while (!WindowShouldClose())
         {
-            const auto now = chrono::clock::now();
-            const auto elapsed = now - _last_frame;
-            _last_frame = now;
-
-            _database.execute([now, elapsed](ant::env_of<application_clock> env) {
-                env.get<application_clock>() = {.now = now, .delta = std::chrono::duration<float>(elapsed).count()};
-            });
-
             _scheduler.execute<application_schedule>();
 
-            bench::playback& controls = _database.execute([](ant::env_of<bench::playback> env) -> bench::playback& { return env.get<bench::playback>(); });
-            std::size_t tick_count = 0;
-            if (controls.consume_step())
+            const auto tick_count = consume_sim_frame_ticks();
+            for (std::size_t i = 0; i < tick_count; ++i)
             {
                 _scheduler.execute<simulation_schedule>();
-                ++tick_count;
-            }
-
-            if (!controls.paused())
-            {
-                _tick_accumulator.update(std::chrono::duration_cast<chrono::clock::duration>(elapsed * controls.speed_multiplier()));
-                while (tick_count < max_ticks_per_frame && _tick_accumulator.consume_tick())
-                {
-                    _scheduler.execute<simulation_schedule>();
-                    ++tick_count;
-                }
             }
 
             if (should_render())
@@ -130,6 +106,8 @@ public:
     }
 
 private:
+    auto consume_sim_frame_ticks() -> std::size_t;
+
     auto should_render() const noexcept -> bool
     {
         return true;
@@ -141,8 +119,31 @@ private:
     ant::scheduler _scheduler{_database};
 
     tick_accumulator _tick_accumulator{std::chrono::duration_cast<chrono::clock::duration>(std::chrono::duration<double>{1.0 / 60.0})};
-    chrono::clock::time_point _last_frame{chrono::clock::now()};
 };
+
+auto application::consume_sim_frame_ticks() -> std::size_t
+{
+    constexpr std::size_t max_ticks_per_frame = 8;
+
+    return _database.execute([this](ant::env_of<const application_clock, bench::playback> env) {
+        auto& controls = env.get<bench::playback>();
+        std::size_t count = controls.consume_step() ? 1 : 0;
+        if (controls.paused())
+        {
+            return count;
+        }
+
+        const auto elapsed = env.get<application_clock>().elapsed;
+        _tick_accumulator.update(std::chrono::duration_cast<chrono::clock::duration>(elapsed * controls.speed_multiplier()));
+
+        while (count < max_ticks_per_frame && _tick_accumulator.consume_tick())
+        {
+            ++count;
+        }
+
+        return count;
+    });
+}
 
 auto run() -> int
 {

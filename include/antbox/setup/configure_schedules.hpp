@@ -12,6 +12,9 @@ struct application_schedule
 {
     using stage = ant::stage_of<application_schedule>;
 
+    struct clock : stage
+    {};
+
     struct update : stage
     {};
 };

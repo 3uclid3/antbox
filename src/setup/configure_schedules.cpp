@@ -1,9 +1,10 @@
 #include <antbox/setup/configure_schedules.hpp>
 
 #include <ant/scheduler.hpp>
-#include <antbox/app/application_clock.hpp>
 #include <antbox/app/input/input.hpp>
 #include <antbox/app/input/poll_input.hpp>
+#include <antbox/app/time/advance_application_clock.hpp>
+#include <antbox/app/time/application_clock.hpp>
 #include <antbox/app/window/poll_window.hpp>
 #include <antbox/bench/inspector/draw_inspector.hpp>
 #include <antbox/bench/playback/draw_playback.hpp>
@@ -43,6 +44,9 @@ namespace {
 
 auto configure_application_schedule(ant::scheduler& scheduler) -> void
 {
+    auto clock = scheduler.stage<application_schedule::clock>();
+    clock.add<advance_application_clock>();
+
     auto update = scheduler.stage<application_schedule::update>();
 
     auto window_system = update.add<poll_window>();

@@ -90,9 +90,15 @@ under `include/antbox`.
 The [setup](include/antbox/setup) folder groups schema creation, lifecycle callbacks,
 schedule configuration, and simulation bootstrap.
 
-Application systems live under [input](include/antbox/app/input) and
+Application systems live under [input](include/antbox/app/input),
+[time](include/antbox/app/time), and
 [window](include/antbox/app/window). Use `<antbox/app/input/input.hpp>` to
 access the current frame’s mouse and keyboard state.
+
+The application clock starts after the initial population is indexed. It
+advances before each frame’s updates, including while paused. The tick
+accumulator uses elapsed time scaled by playback speed to drive the fixed-step
+simulation.
 
 The workbench groups [inspector](include/antbox/bench/inspector), [playback](include/antbox/bench/playback),
 [ripple](include/antbox/bench/ripple), and [selection](include/antbox/bench/selection)

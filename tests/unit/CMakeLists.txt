@@ -1,7 +1,8 @@
 # antbox_unit
 add_executable(antbox_unit
   src/app/input/input_tests.cpp
-  src/app/tick_accumulator_tests.cpp
+  src/app/time/advance_application_clock_tests.cpp
+  src/app/time/tick_accumulator_tests.cpp
   src/bench/inspector/field_inspector_tests.cpp
   src/bench/inspector/inspector_tests.cpp
   src/bench/playback/format_tick_count_tests.cpp

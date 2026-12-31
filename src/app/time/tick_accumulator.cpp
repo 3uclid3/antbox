@@ -1,4 +1,4 @@
-#include <antbox/app/tick_accumulator.hpp>
+#include <antbox/app/time/tick_accumulator.hpp>
 
 #include <ant/detail/core/assert.hpp>
 
@@ -22,6 +22,11 @@ auto tick_accumulator::consume_tick() -> bool
 
     _accumulator -= _target_delta;
     return true;
+}
+
+auto tick_accumulator::target_delta() const noexcept -> chrono::clock::duration
+{
+    return _target_delta;
 }
 
 } // namespace antbox

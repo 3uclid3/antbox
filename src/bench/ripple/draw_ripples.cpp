@@ -6,7 +6,7 @@
 
 #include <ant/env.hpp>
 #include <ant/query.hpp>
-#include <antbox/app/application_clock.hpp>
+#include <antbox/app/time/application_clock.hpp>
 #include <antbox/bench/ripple/ripple.hpp>
 #include <antbox/render/graphics_context.hpp>
 

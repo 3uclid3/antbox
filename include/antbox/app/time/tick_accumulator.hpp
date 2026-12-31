@@ -12,7 +12,7 @@ public:
 public:
     auto update(chrono::clock::duration elapsed) -> void;
     auto consume_tick() -> bool;
-    auto target_delta() const noexcept -> chrono::clock::duration { return _target_delta; }
+    auto target_delta() const noexcept -> chrono::clock::duration;
 
 private:
     chrono::clock::duration _accumulator{};

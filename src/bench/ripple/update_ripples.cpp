@@ -5,8 +5,8 @@
 #include <ant/changeset.hpp>
 #include <ant/env.hpp>
 #include <ant/query.hpp>
-#include <antbox/app/application_clock.hpp>
 #include <antbox/app/input/input.hpp>
+#include <antbox/app/time/application_clock.hpp>
 #include <antbox/bench/ripple/ripple.hpp>
 
 namespace antbox::bench {

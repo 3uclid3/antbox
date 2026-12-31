@@ -7,8 +7,8 @@
 
 #include <ant/batch.hpp>
 #include <ant/query.hpp>
-#include <antbox/app/application_clock.hpp>
 #include <antbox/app/input/input.hpp>
+#include <antbox/app/time/application_clock.hpp>
 #include <antbox/bench/playback/playback.hpp>
 #include <antbox/setup/bootstrap_simulation.hpp>
 #include <antbox/setup/configure_lifecycle.hpp>

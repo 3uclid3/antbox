@@ -5,8 +5,8 @@
 #include <ant/batch.hpp>
 #include <ant/changeset.hpp>
 #include <ant/database.hpp>
-#include <antbox/app/application_clock.hpp>
 #include <antbox/app/input/input.hpp>
+#include <antbox/app/time/application_clock.hpp>
 #include <antbox/bench/playback/playback.hpp>
 #include <antbox/bench/selection/selection.hpp>
 #include <antbox/render/camera/camera.hpp>
@@ -32,7 +32,6 @@ using bootstrap_changeset_signature = ant::changeset_signature<
         sim::territory,
         sim::velocity>,
     ant::set_env<
-        application_clock,
         bench::playback,
         bench::selection,
         camera,
@@ -59,7 +58,6 @@ auto bootstrap_simulation(ant::database& database, float delta) -> void
     database.execute([delta](ant::changeset<bootstrap_changeset_signature> cs) {
         cs.set_env<camera>();
         cs.set_env<sim::clock>(sim::clock{.delta = delta});
-        cs.set_env<application_clock>();
         cs.set_env<graphics_context>(graphics_context{.clear_color = {24, 27, 33, 255}});
         cs.set_env<input>();
         cs.set_env<bench::playback>();
@@ -96,6 +94,10 @@ auto bootstrap_simulation(ant::database& database, float delta) -> void
         }
     },
                      changes);
+    database.flush(std::span{&changes, 1U});
+
+    // Start the frame clock after the initial population has been indexed.
+    database.execute([](ant::changeset_of<ant::set_env<application_clock>> cs) { cs.set_env<application_clock>(); }, changes);
     database.flush(std::span{&changes, 1U});
 }
 

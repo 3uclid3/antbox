@@ -56,10 +56,11 @@ target_sources(antbox
     BASE_DIRS
       include
     FILES
-      include/antbox/app/application_clock.hpp
       include/antbox/app/input/input.hpp
       include/antbox/app/input/poll_input.hpp
-      include/antbox/app/tick_accumulator.hpp
+      include/antbox/app/time/advance_application_clock.hpp
+      include/antbox/app/time/application_clock.hpp
+      include/antbox/app/time/tick_accumulator.hpp
       include/antbox/app/window/poll_window.hpp
       include/antbox/bench/inspector/draw_inspector.hpp
       include/antbox/bench/inspector/field_inspector.hpp
@@ -108,7 +109,8 @@ target_sources(antbox
   PRIVATE
     src/app/input/input.cpp
     src/app/input/poll_input.cpp
-    src/app/tick_accumulator.cpp
+    src/app/time/advance_application_clock.cpp
+    src/app/time/tick_accumulator.cpp
     src/app/window/poll_window.cpp
     src/bench/inspector/draw_inspector.cpp
     src/bench/inspector/field_inspector.cpp
