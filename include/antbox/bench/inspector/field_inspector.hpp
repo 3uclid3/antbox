@@ -13,8 +13,6 @@
 
 namespace antbox::bench {
 
-[[nodiscard]] auto component_label(const ant::reflection::type& type) -> std::string_view;
-
 struct inspected_field
 {
     std::string name;

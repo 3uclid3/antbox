@@ -24,7 +24,7 @@ auto components_of(const ant::reflection::registry& types, const ant::database& 
 {
     names result;
     types.visit_components(db.inspect(), entity, [&](const_value_ref component) {
-        result.push_back(component_label(component.type()));
+        result.push_back(component.type().name());
     });
     return result;
 }

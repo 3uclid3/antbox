@@ -18,7 +18,7 @@ include(FetchContent)
 FetchContent_Declare(
   ant
   GIT_REPOSITORY https://github.com/3uclid3/ant.git
-  GIT_TAG d97d541878b9a1ffffcb60ba7e131c1f290acf33
+  GIT_TAG 897a4fcbe36e05530b14be96a27585fa2cf8d559
 )
 
 set(ANT_BUILD_SCHEDULER ON)
@@ -64,6 +64,7 @@ target_sources(antbox
       include/antbox/app/window/poll_window.hpp
       include/antbox/bench/inspector/draw_inspector.hpp
       include/antbox/bench/inspector/field_inspector.hpp
+      include/antbox/bench/inspector/relation_inspector.hpp
       include/antbox/bench/playback/draw_playback.hpp
       include/antbox/bench/playback/format_tick_count.hpp
       include/antbox/bench/playback/playback.hpp
@@ -116,6 +117,7 @@ target_sources(antbox
     src/app/window/poll_window.cpp
     src/bench/inspector/draw_inspector.cpp
     src/bench/inspector/field_inspector.cpp
+    src/bench/inspector/relation_inspector.cpp
     src/bench/playback/draw_playback.cpp
     src/bench/playback/format_tick_count.cpp
     src/bench/playback/playback.cpp

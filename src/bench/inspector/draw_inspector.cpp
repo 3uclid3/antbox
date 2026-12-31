@@ -6,8 +6,14 @@
 #include <imgui.h>
 
 #include <ant/env.hpp>
+#include <ant/query.hpp>
 #include <ant/reflection/registry.hpp>
+#include <antbox/bench/inspector/relation_inspector.hpp>
+#include <antbox/bench/selection/marker.hpp>
 #include <antbox/bench/selection/selection.hpp>
+#include <antbox/sim/colony/territory.hpp>
+#include <antbox/sim/motion/position.hpp>
+#include <antbox/sim/motion/velocity.hpp>
 
 namespace antbox::bench {
 
@@ -38,9 +44,31 @@ auto draw_fields(const field_inspector::fields& fields) -> void
     }
 }
 
+auto draw_relations(const relation_inspector::relations& relations, selection& state, selectable_ants& ants, selectable_colonies& colonies) -> void
+{
+    if (relations.empty())
+    {
+        return;
+    }
+
+    ImGui::SeparatorText("Relationships");
+    for (const auto& row : relations)
+    {
+        if (!row.target || !find_marker(*row.target, ants, colonies))
+        {
+            ImGui::TextWrapped("%s", row.text.c_str());
+            continue;
+        }
+        if (ImGui::TextLink(row.text.c_str()))
+        {
+            state.selected = row.target;
+        }
+    }
+}
+
 } // namespace
 
-auto draw_inspector::operator()(ant::env_of<const selection> env) const -> void
+auto draw_inspector::operator()(ant::env_of<selection> env, selectable_ants ants, selectable_colonies colonies) const -> void
 {
     const auto selected = env.get<selection>().selected;
     if (!selected || !inspector.contains(*selected))
@@ -57,13 +85,14 @@ auto draw_inspector::operator()(ant::env_of<const selection> env) const -> void
     if (ImGui::Begin("Entity inspector", nullptr, flags))
     {
         ImGui::Text("Entity #%llu", static_cast<unsigned long long>(*selected));
+        draw_relations(relations.inspect(*selected), env.get<selection>(), ants, colonies);
         ImGui::SeparatorText("Components");
         types.visit_components(inspector, *selected, [this](ant::reflection::const_value_ref component) {
-            const auto name = component_label(component.type());
+            const auto name = component.type().name();
             ImGui::PushID(&component.type());
             if (ImGui::CollapsingHeader(std::string{name}.c_str(), ImGuiTreeNodeFlags_DefaultOpen))
             {
-                draw_fields(formatter.inspect(component));
+                draw_fields(fields.inspect(component));
             }
             ImGui::PopID();
         });

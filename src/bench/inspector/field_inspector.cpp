@@ -69,13 +69,6 @@ auto child_path(std::string_view parent, std::string_view name) -> std::string
 
 } // namespace
 
-auto component_label(const ant::reflection::type& type) -> std::string_view
-{
-    const auto name = type.name();
-    const auto separator = name.rfind("::", name.find('<'));
-    return separator == std::string_view::npos ? name : name.substr(separator + 2);
-}
-
 field_inspector::field_inspector()
 {
     override_with(format_velocity);

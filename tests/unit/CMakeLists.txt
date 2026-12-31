@@ -5,6 +5,7 @@ add_executable(antbox_unit
   src/app/time/tick_accumulator_tests.cpp
   src/bench/inspector/field_inspector_tests.cpp
   src/bench/inspector/inspector_tests.cpp
+  src/bench/inspector/relation_inspector_tests.cpp
   src/bench/playback/format_tick_count_tests.cpp
   src/bench/playback/playback_tests.cpp
   src/bench/ripple/ripple_tests.cpp

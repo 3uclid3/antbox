@@ -36,14 +36,24 @@ An amber ripple marks each world click, including misses. A white ring
 follows the selected entity. Expand or collapse components in the upper-right
 inspector to view their live, read-only fields. Nested fields use dotted
 paths such as `vec.x`. Velocity includes speed and color includes a swatch.
-Click empty space or press Escape to clear the selection. Close the window
-to quit.
+Click the **Colony** link under **Relationships** to select an ant's home
+colony. The colony inspector shows its live population, including zero.
+Navigation works while paused and leaves the camera in place. Click empty
+space or press Escape to clear the selection. Close the window to quit.
 
 The inspector uses `ant::reflection::registry` populated during schema creation.
 It displays unsupported leaf values by type name. To customize a type, add a
 function returning `field_inspector::fields` from `const T&` and register it
 with `override_with` in [the field inspector](src/bench/inspector/field_inspector.cpp).
 Overrides apply to both component roots and nested fields.
+
+The [relationship inspector](src/bench/inspector/relation_inspector.cpp)
+shows selectable single targets as links and uses the reflected span size
+to count collections without visiting each member. Register a formatter with
+`override_with<T>(format)` to replace the display for both ends of a relation.
+The formatter receives the relation descriptor, inspector, and selected entity
+and returns `relation_inspector::relations`. It runs even when no links exist,
+so the built-in affiliation formatter can show a population of zero.
 
 ## Spatial queries
 
@@ -78,7 +88,8 @@ Local variants are also available for the `release` and `coverage` presets. All 
 ## Design
 
 The current vertical slice renders several colonies of wandering ants. Each ant is
-an ECS entity with position, velocity, steering, and colony membership components.
+an ECS entity with position, velocity, and steering components and an
+affiliation relationship to its colony.
 Simulation updates run at a fixed timestep independently of rendering.
 
 **Application structure**
