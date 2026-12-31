@@ -62,6 +62,7 @@ auto draw_playback::operator()(ant::env_of<const sim::clock, playback> env) cons
     {
         controls.toggle();
     }
+    ImGui::SetItemTooltip("%s (Space)", controls.paused() ? "Play" : "Pause");
 
     ImGui::SameLine();
     ImGui::BeginDisabled(!controls.paused());
@@ -69,6 +70,7 @@ auto draw_playback::operator()(ant::env_of<const sim::clock, playback> env) cons
     {
         controls.step();
     }
+    ImGui::SetItemTooltip("Advance one tick (.)");
     ImGui::EndDisabled();
 
     ImGui::SameLine();

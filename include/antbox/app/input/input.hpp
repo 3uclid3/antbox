@@ -25,6 +25,8 @@ struct input
     struct
     {
         trigger escape{};
+        trigger space{};
+        trigger period{};
         trigger arrow_left{};
         trigger arrow_right{};
         trigger arrow_up{};

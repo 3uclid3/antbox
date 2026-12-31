@@ -29,12 +29,16 @@ TEST_CASE("input: keyboard capture clears keys and preserves mouse input")
 {
     input in{};
     in.keyboard.escape.pressed = true;
+    in.keyboard.space.pressed = true;
+    in.keyboard.period.pressed = true;
     in.keyboard.arrow_left.down = true;
     in.mouse.left.released = true;
 
     in.apply_capture(false, true);
 
     CHECK_FALSE(in.keyboard.escape.pressed);
+    CHECK_FALSE(in.keyboard.space.pressed);
+    CHECK_FALSE(in.keyboard.period.pressed);
     CHECK_FALSE(in.keyboard.arrow_left.down);
     CHECK(in.mouse.left.released);
 }

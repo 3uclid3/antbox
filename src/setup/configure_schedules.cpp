@@ -9,6 +9,7 @@
 #include <antbox/bench/inspector/draw_inspector.hpp>
 #include <antbox/bench/playback/draw_playback.hpp>
 #include <antbox/bench/playback/playback.hpp>
+#include <antbox/bench/playback/update_playback.hpp>
 #include <antbox/bench/ripple/draw_ripples.hpp>
 #include <antbox/bench/ripple/expire_ripples.hpp>
 #include <antbox/bench/ripple/ripple.hpp>
@@ -53,6 +54,7 @@ auto configure_application_schedule(ant::scheduler& scheduler) -> void
     auto window_system = update.add<poll_window>();
     auto input_system = update.add<poll_input>();
 
+    update.add<bench::update_playback>().after(input_system);
     update.add<bench::expire_ripples>();
     update.add<bench::spawn_ripple>().after(input_system);
     auto picking = update.add<bench::select_entity>()

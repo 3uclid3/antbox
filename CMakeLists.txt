@@ -68,6 +68,7 @@ target_sources(antbox
       include/antbox/bench/playback/draw_playback.hpp
       include/antbox/bench/playback/format_tick_count.hpp
       include/antbox/bench/playback/playback.hpp
+      include/antbox/bench/playback/update_playback.hpp
       include/antbox/bench/ripple/draw_ripples.hpp
       include/antbox/bench/ripple/expire_ripples.hpp
       include/antbox/bench/ripple/ripple.hpp
@@ -121,6 +122,7 @@ target_sources(antbox
     src/bench/playback/draw_playback.cpp
     src/bench/playback/format_tick_count.cpp
     src/bench/playback/playback.cpp
+    src/bench/playback/update_playback.cpp
     src/bench/ripple/draw_ripples.cpp
     src/bench/ripple/expire_ripples.cpp
     src/bench/ripple/spawn_ripple.cpp

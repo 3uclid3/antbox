@@ -29,6 +29,12 @@ Run the tests with:
 ctest --test-dir build --output-on-failure
 ```
 
+## Playback
+
+Press **Space** or click the play/pause button to pause and resume at the
+selected speed. While paused, press `.` or click the step button to advance
+one tick.
+
 ## Selection
 
 Left-click an ant or the center of a colony to select it, even while paused.

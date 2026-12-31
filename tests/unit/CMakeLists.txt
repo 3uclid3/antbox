@@ -8,6 +8,7 @@ add_executable(antbox_unit
   src/bench/inspector/relation_inspector_tests.cpp
   src/bench/playback/format_tick_count_tests.cpp
   src/bench/playback/playback_tests.cpp
+  src/bench/playback/update_playback_tests.cpp
   src/bench/ripple/ripple_tests.cpp
   src/bench/selection/selection_tests.cpp
   src/core/spatial_grid_tests.cpp
