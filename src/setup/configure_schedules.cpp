@@ -26,8 +26,8 @@
 #include <antbox/render/pipeline/end_render.hpp>
 #include <antbox/render/pipeline/end_render_rlimgui.hpp>
 #include <antbox/render/pipeline/end_render_world.hpp>
-#include <antbox/render/world/draw_ants.hpp>
-#include <antbox/render/world/draw_colonies.hpp>
+#include <antbox/render/sim/draw_ants.hpp>
+#include <antbox/render/sim/draw_colonies.hpp>
 #include <antbox/sim/ant/steer_home.hpp>
 #include <antbox/sim/ant/wander.hpp>
 #include <antbox/sim/colony/territory.hpp>

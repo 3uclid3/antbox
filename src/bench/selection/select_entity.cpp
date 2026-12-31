@@ -11,8 +11,8 @@
 #include <antbox/render/camera/camera.hpp>
 #include <antbox/render/color.hpp>
 #include <antbox/render/graphics_context.hpp>
-#include <antbox/render/world/draw_ants.hpp>
-#include <antbox/render/world/draw_colonies.hpp>
+#include <antbox/render/sim/draw_ants.hpp>
+#include <antbox/render/sim/draw_colonies.hpp>
 #include <antbox/sim/colony/territory.hpp>
 #include <antbox/sim/motion/position.hpp>
 #include <antbox/sim/motion/velocity.hpp>

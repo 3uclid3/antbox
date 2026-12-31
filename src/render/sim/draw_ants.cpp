@@ -1,4 +1,4 @@
-#include <antbox/render/world/draw_ants.hpp>
+#include <antbox/render/sim/draw_ants.hpp>
 
 #include <cmath>
 

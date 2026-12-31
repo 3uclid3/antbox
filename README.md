@@ -108,7 +108,7 @@ header directly when you only need the data, such as
 
 Rendering groups [camera controls](include/antbox/render/camera),
 [frame and pass boundaries](include/antbox/render/pipeline), and
-[world drawing](include/antbox/render/world). Shared types `color` and
+[simulation drawing](include/antbox/render/sim). Shared types `color` and
 `graphics_context` live directly under `render`.
 
 **The sandbox develops alongside the framework.**

@@ -1,4 +1,4 @@
-#include <antbox/render/world/draw_colonies.hpp>
+#include <antbox/render/sim/draw_colonies.hpp>
 
 #include <raylib.h>
 

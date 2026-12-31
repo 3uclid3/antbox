@@ -12,8 +12,8 @@
 #include <antbox/bench/playback/playback.hpp>
 #include <antbox/render/camera/camera.hpp>
 #include <antbox/render/graphics_context.hpp>
-#include <antbox/render/world/draw_ants.hpp>
-#include <antbox/render/world/draw_colonies.hpp>
+#include <antbox/render/sim/draw_ants.hpp>
+#include <antbox/render/sim/draw_colonies.hpp>
 #include <antbox/setup/bootstrap_simulation.hpp>
 #include <antbox/setup/configure_lifecycle.hpp>
 #include <antbox/setup/create_schema.hpp>

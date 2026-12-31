@@ -89,8 +89,8 @@ target_sources(antbox
       include/antbox/render/pipeline/end_render.hpp
       include/antbox/render/pipeline/end_render_rlimgui.hpp
       include/antbox/render/pipeline/end_render_world.hpp
-      include/antbox/render/world/draw_ants.hpp
-      include/antbox/render/world/draw_colonies.hpp
+      include/antbox/render/sim/draw_ants.hpp
+      include/antbox/render/sim/draw_colonies.hpp
       include/antbox/run.hpp
       include/antbox/sim/ant/affiliation.hpp
       include/antbox/setup/bootstrap_simulation.hpp
@@ -132,8 +132,8 @@ target_sources(antbox
     src/render/pipeline/end_render.cpp
     src/render/pipeline/end_render_rlimgui.cpp
     src/render/pipeline/end_render_world.cpp
-    src/render/world/draw_ants.cpp
-    src/render/world/draw_colonies.cpp
+    src/render/sim/draw_ants.cpp
+    src/render/sim/draw_colonies.cpp
     src/setup/bootstrap_simulation.cpp
     src/setup/configure_lifecycle.cpp
     src/setup/configure_schedules.cpp
