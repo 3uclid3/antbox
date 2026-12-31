@@ -5,9 +5,9 @@
 
 namespace antbox::sim {
 
+class spatial_index;
 struct clock;
 struct position;
-class spatial_index;
 struct steering;
 struct velocity;
 

@@ -5,9 +5,9 @@
 
 namespace antbox::sim {
 
-struct territory;
 struct position;
 struct steering;
+struct territory;
 
 struct steer_home
 {

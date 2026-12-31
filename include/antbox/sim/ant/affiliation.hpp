@@ -4,8 +4,8 @@
 
 namespace antbox::sim {
 
-struct colony;
 struct colonist;
+struct colony;
 
 struct affiliation : ant::rel<ant::one<colony>, ant::many<colonist>>
 {};
