@@ -33,9 +33,17 @@ ctest --test-dir build --output-on-failure
 
 Left-click an ant or the center of a colony to select it, even while paused.
 An amber ripple marks each world click, including misses. A white ring
-follows the selected entity. The upper-right inspector lists its components.
+follows the selected entity. Expand or collapse components in the upper-right
+inspector to view their live, read-only fields. Nested fields use dotted
+paths such as `vec.x`. Velocity includes speed and color includes a swatch.
 Click empty space or press Escape to clear the selection. Close the window
 to quit.
+
+The inspector uses `ant::reflection::registry` populated during schema creation.
+It displays unsupported leaf values by type name. To customize a type, add a
+function returning `field_inspector::fields` from `const T&` and register it
+with `override_with` in [the inspector](src/bench/inspector.cpp). Overrides
+apply to both component roots and nested fields.
 
 ## Spatial queries
 

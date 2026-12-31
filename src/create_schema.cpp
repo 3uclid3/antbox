@@ -1,6 +1,7 @@
 #include "create_schema.hpp"
-#include "bench/inspector.hpp"
 
+#include <ant/reflection/registry.hpp>
+#include <ant/reflection/schema_extension.hpp>
 #include <ant/schema.hpp>
 #include <antbox/app/application_clock.hpp>
 #include <antbox/app/input.hpp>
@@ -20,33 +21,33 @@
 
 namespace antbox {
 
-auto create_schema(bench::component_catalog& components) -> ant::schema
+auto create_schema(ant::reflection::registry& types) -> ant::schema
 {
-    ant::schema::builder builder;
+    auto builder = ant::schema::configure().extend<ant::reflection::schema_extension>(types).begin();
 
     builder.define<application_clock>();
     builder.define<bench::playback>();
-    components.define<bench::ripple>(builder);
+    builder.define<bench::ripple>();
     builder.define<bench::selection>();
     builder.define<camera>();
-    components.define<color>(builder);
+    builder.define<color>();
     builder.define<graphics_context>();
     builder.define<input>();
     builder.define<sim::affiliation>();
     builder.define<sim::clock>();
-    components.define<sim::position>(builder);
+    builder.define<sim::position>();
     builder.define<sim::spatial_index>();
-    components.define<sim::steering>(builder);
-    components.define<sim::territory>(builder);
-    components.define<sim::velocity>(builder);
+    builder.define<sim::steering>();
+    builder.define<sim::territory>();
+    builder.define<sim::velocity>();
 
     return builder.build();
 }
 
 auto create_schema() -> ant::schema
 {
-    bench::component_catalog components;
-    return create_schema(components);
+    ant::reflection::registry types;
+    return create_schema(types);
 }
 
 } // namespace antbox

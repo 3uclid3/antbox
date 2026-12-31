@@ -2,11 +2,11 @@
 
 namespace ant { class schema; }
 
+namespace ant::reflection { class registry; }
+
 namespace antbox {
 
-namespace bench { class component_catalog; }
-
-auto create_schema(bench::component_catalog& components) -> ant::schema;
+auto create_schema(ant::reflection::registry& types) -> ant::schema;
 auto create_schema() -> ant::schema;
 
 } // namespace antbox

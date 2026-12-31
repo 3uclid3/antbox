@@ -8,6 +8,8 @@
 #include <ant/query.hpp>
 #include <antbox/app/input.hpp>
 #include <antbox/render/camera.hpp>
+#include <antbox/render/draw_ants.hpp>
+#include <antbox/render/draw_colonies.hpp>
 #include <antbox/render/graphics_context.hpp>
 #include <antbox/sim/colony/territory.hpp>
 #include <antbox/sim/motion/position.hpp>
@@ -18,16 +20,13 @@ namespace antbox::bench {
 
 namespace {
 
-using ants_query = ant::query<draw_ants::query_signature>;
-using colonies_query = ant::query<draw_colonies::query_signature>;
-
 struct marker
 {
     vec2 center;
     float radius;
 };
 
-auto find_marker(ant::entity entity, ants_query& ants, colonies_query& colonies) -> std::optional<marker>
+auto find_marker(ant::entity entity, selectable_ants& ants, selectable_colonies& colonies) -> std::optional<marker>
 {
     if (auto row = ants.row(entity))
     {
@@ -40,7 +39,7 @@ auto find_marker(ant::entity entity, ants_query& ants, colonies_query& colonies)
     return std::nullopt;
 }
 
-auto pick(vec2 cursor, float zoom, const sim::spatial_index& index, ants_query& ants, colonies_query& colonies) -> std::optional<ant::entity>
+auto pick(vec2 cursor, float zoom, const sim::spatial_index& index, selectable_ants& ants, selectable_colonies& colonies) -> std::optional<ant::entity>
 {
     constexpr float minimum_pixels = 6.0F;
     const float tolerance = minimum_pixels / zoom;
@@ -77,8 +76,8 @@ auto pick(vec2 cursor, float zoom, const sim::spatial_index& index, ants_query& 
 } // namespace
 
 auto select_entity::operator()(ant::env_of<selection, const input, const camera, const graphics_context, const sim::spatial_index> env,
-                               ants_query ants,
-                               colonies_query colonies) const -> void
+                               selectable_ants ants,
+                               selectable_colonies colonies) const -> void
 {
     auto& selected = env.get<selection>().selected;
     const auto& in = env.get<input>();
@@ -98,7 +97,7 @@ auto select_entity::operator()(ant::env_of<selection, const input, const camera,
     }
 }
 
-auto draw_selection::resolve(const selection& state, float zoom, ants_query& ants, colonies_query& colonies) -> std::optional<ring>
+auto draw_selection::resolve(const selection& state, float zoom, selectable_ants& ants, selectable_colonies& colonies) -> std::optional<ring>
 {
     if (!state.selected)
     {
@@ -114,7 +113,7 @@ auto draw_selection::resolve(const selection& state, float zoom, ants_query& ant
     return ring{selected->center, inner, inner + 1.5F / zoom};
 }
 
-auto draw_selection::operator()(ant::env_of<graphics_context, const selection, const camera> env, ants_query ants, colonies_query colonies) const -> void
+auto draw_selection::operator()(ant::env_of<graphics_context, const selection, const camera> env, selectable_ants ants, selectable_colonies colonies) const -> void
 {
     const auto highlight = resolve(env.get<selection>(), env.get<camera>().zoom, ants, colonies);
     if (highlight)

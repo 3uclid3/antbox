@@ -8,6 +8,7 @@
 #include <rlImGui.h>
 
 #include <ant/database.hpp>
+#include <ant/reflection/registry.hpp>
 #include <ant/scheduler.hpp>
 #include <antbox/app/application_clock.hpp>
 #include <antbox/app/tick_accumulator.hpp>
@@ -81,7 +82,7 @@ public:
     {
         constexpr std::size_t max_ticks_per_frame = 8;
 
-        configure_schedules(_scheduler, {_database.inspect(), _components});
+        configure_schedules(_scheduler, {_database.inspect(), _types});
 
         bootstrap_simulation(_database, std::chrono::duration<float>(_tick_accumulator.target_delta()).count());
 
@@ -134,8 +135,8 @@ private:
     }
 
 private:
-    bench::component_catalog _components;
-    ant::database _database{create_schema(_components)};
+    ant::reflection::registry _types;
+    ant::database _database{create_schema(_types)};
     ant::scheduler _scheduler{_database};
 
     tick_accumulator _tick_accumulator{std::chrono::duration_cast<chrono::clock::duration>(std::chrono::duration<double>{1.0 / 60.0})};

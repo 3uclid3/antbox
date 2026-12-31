@@ -9,6 +9,8 @@
 #include <antbox/app/input.hpp>
 #include <antbox/bench/playback.hpp>
 #include <antbox/render/camera.hpp>
+#include <antbox/render/draw_ants.hpp>
+#include <antbox/render/draw_colonies.hpp>
 #include <antbox/render/graphics_context.hpp>
 #include <antbox/sim/colony/territory.hpp>
 #include <antbox/sim/motion/move.hpp>
@@ -23,9 +25,6 @@
 #include "../system_fixture.hpp"
 
 namespace antbox::bench { namespace {
-
-using ants_query = ant::query<draw_ants::query_signature>;
-using colonies_query = ant::query<draw_colonies::query_signature>;
 
 struct fixture : system_fixture
 {
@@ -58,7 +57,7 @@ auto fixture::click(vec2 screen) -> std::optional<ant::entity>
 
 auto fixture::highlight() -> std::optional<draw_selection::ring>
 {
-    return db.execute([](ant::env_of<const selection, const camera> env, ants_query ants, colonies_query colonies) {
+    return db.execute([](ant::env_of<const selection, const camera> env, selectable_ants ants, selectable_colonies colonies) {
         return draw_selection::resolve(env.get<selection>(), env.get<camera>().zoom, ants, colonies);
     });
 }
@@ -178,7 +177,7 @@ TEST_CASE("selection: indexed picks agree with a screen-space scan of the initia
             mouse.position = vec2{400, 300} + vec2{float(offset(random)), float(offset(random))} * zoom;
             std::optional<ant::entity> expected;
             float best = 0;
-            world.db.execute([&](ants_query ants, colonies_query colonies) {
+            world.db.execute([&](selectable_ants ants, selectable_colonies colonies) {
                 auto scan = [&](auto& rows, float radius) {
                     for (auto row : rows)
                     {

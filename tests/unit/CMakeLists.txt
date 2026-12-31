@@ -23,6 +23,7 @@ target_link_libraries(antbox_unit
     PRIVATE
       antbox_warnings
       antbox::antbox
+      ant::reflection
       ant::testing
       doctest::doctest
 )
