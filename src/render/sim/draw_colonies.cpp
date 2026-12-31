@@ -6,6 +6,7 @@
 #include <ant/query.hpp>
 #include <antbox/render/color.hpp>
 #include <antbox/render/graphics_context.hpp>
+#include <antbox/render/sim/markers.hpp>
 #include <antbox/sim/colony/territory.hpp>
 #include <antbox/sim/motion/position.hpp>
 
@@ -21,7 +22,7 @@ auto draw_colonies::operator()(ant::env_of<graphics_context>, ant::query<query_s
         const Vector2 center = vec2_cast<Vector2>(pos.vec);
         DrawCircleLinesV(center, home.radius, Fade(tint, 0.22F));
         DrawCircleV(center, 9.0F, tint);
-        DrawCircleLinesV(center, marker_radius, Fade(tint, 0.55F));
+        DrawCircleLinesV(center, colony_marker_radius, Fade(tint, 0.55F));
     }
 }
 

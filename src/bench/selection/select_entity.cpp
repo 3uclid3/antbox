@@ -11,8 +11,7 @@
 #include <antbox/render/camera/camera.hpp>
 #include <antbox/render/color.hpp>
 #include <antbox/render/graphics_context.hpp>
-#include <antbox/render/sim/draw_ants.hpp>
-#include <antbox/render/sim/draw_colonies.hpp>
+#include <antbox/render/sim/markers.hpp>
 #include <antbox/sim/colony/territory.hpp>
 #include <antbox/sim/motion/position.hpp>
 #include <antbox/sim/motion/velocity.hpp>
@@ -26,7 +25,7 @@ auto pick(vec2 cursor, float zoom, const sim::spatial_index& index, selectable_a
 {
     constexpr float minimum_pixels = 6.0F;
     const float tolerance = minimum_pixels / zoom;
-    const float radius = std::max({tolerance, draw_ants::marker_radius, draw_colonies::marker_radius});
+    const float radius = std::max({tolerance, ant_marker_radius, colony_marker_radius});
     const vec2 extent{radius, radius};
     const auto first = index.coordinate_at(cursor - extent);
     const auto last = index.coordinate_at(cursor + extent);

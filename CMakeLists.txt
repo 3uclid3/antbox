@@ -91,6 +91,7 @@ target_sources(antbox
       include/antbox/render/pipeline/end_render_world.hpp
       include/antbox/render/sim/draw_ants.hpp
       include/antbox/render/sim/draw_colonies.hpp
+      include/antbox/render/sim/markers.hpp
       include/antbox/run.hpp
       include/antbox/sim/ant/affiliation.hpp
       include/antbox/setup/bootstrap_simulation.hpp

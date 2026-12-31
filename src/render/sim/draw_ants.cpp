@@ -8,6 +8,7 @@
 #include <ant/query.hpp>
 #include <antbox/render/color.hpp>
 #include <antbox/render/graphics_context.hpp>
+#include <antbox/render/sim/markers.hpp>
 #include <antbox/sim/ant/affiliation.hpp>
 #include <antbox/sim/colony/territory.hpp>
 #include <antbox/sim/motion/position.hpp>
@@ -25,7 +26,7 @@ auto draw_ants::operator()(ant::env_of<graphics_context>, ant::query<query_signa
         const color tint = home.get<color>();
         const float heading = std::atan2(vel.y, vel.x);
         const Vector2 center = vec2_cast<Vector2>(pos.vec);
-        const Vector2 nose{center.x + std::cos(heading) * marker_radius, center.y + std::sin(heading) * marker_radius};
+        const Vector2 nose{center.x + std::cos(heading) * ant_marker_radius, center.y + std::sin(heading) * ant_marker_radius};
         DrawLineEx(center, nose, 2.0f, tint);
         DrawCircleV(center, 2.3f, tint);
     }

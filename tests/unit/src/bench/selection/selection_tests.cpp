@@ -12,8 +12,7 @@
 #include <antbox/bench/playback/playback.hpp>
 #include <antbox/render/camera/camera.hpp>
 #include <antbox/render/graphics_context.hpp>
-#include <antbox/render/sim/draw_ants.hpp>
-#include <antbox/render/sim/draw_colonies.hpp>
+#include <antbox/render/sim/markers.hpp>
 #include <antbox/setup/bootstrap_simulation.hpp>
 #include <antbox/setup/configure_lifecycle.hpp>
 #include <antbox/setup/create_schema.hpp>
@@ -156,7 +155,7 @@ TEST_CASE_FIXTURE(fixture, "selection: ant ring follows movement and keeps a con
         REQUIRE(ring.has_value());
         CHECK_EQ(ring->center.x, 40.0F);
         CHECK_EQ(ring->center.y, 0.0F);
-        CHECK_GT(ring->inner_radius, draw_ants::marker_radius);
+        CHECK_GT(ring->inner_radius, ant_marker_radius);
         CHECK_EQ((ring->outer_radius - ring->inner_radius) * zoom, doctest::Approx(1.5F));
     }
 }
@@ -194,8 +193,8 @@ TEST_CASE("selection: indexed picks agree with a screen-space scan of the initia
                         }
                     }
                 };
-                scan(ants, draw_ants::marker_radius);
-                scan(colonies, draw_colonies::marker_radius);
+                scan(ants, ant_marker_radius);
+                scan(colonies, colony_marker_radius);
             });
             world.db.execute(select_entity{});
             CHECK(world.get_env<selection>().selected == expected);
