@@ -4,8 +4,8 @@
 
 namespace antbox {
 
-struct camera;
 struct application_clock;
+struct camera;
 struct graphics_context;
 struct input;
 

@@ -5,8 +5,8 @@
 
 namespace antbox::sim {
 
-struct territory;
 struct position;
+struct territory;
 
 } // namespace antbox::sim
 

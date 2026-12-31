@@ -54,6 +54,7 @@ Do not change the pinned remote revision merely to select a local checkout. Use 
 ## Code conventions
 
 - Follow the repository `.clang-format`; format changed C++ files with `clang-format -i`.
+- Alphabetize forward declarations within each namespace by keyword, then by type name (`class` before `struct`).
 - Keep function declarations and definitions separate, even in headers. Explicitly defaulted functions may remain in the enclosing class or struct, and valid correctness-driven exceptions are allowed.
 - Keep out-of-class definitions in declaration order: define nested class and struct methods first, each in their declaration order, then define the enclosing type's methods in declaration order.
 - Use one ECS system per file. Give each system its own matching header and source file named after the system, such as `bench/selection/select_entity.hpp` and `bench/selection/select_entity.cpp`.
